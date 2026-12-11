@@ -163,16 +163,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 .lang-menu button:hover{background:rgba(212,175,55,.2);color:var(--gold)}
 .video-section{background:#111;border:2px solid var(--gold);border-radius:12px;padding:20px;margin-bottom:20px}
 .video-section h3{color:var(--gold);margin-bottom:15px;text-transform:uppercase;letter-spacing:1px;font-size:1rem}
-.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:15px}
-.video-item,.video-card{background:#050505;border:1px solid #222;border-radius:8px;overflow:hidden;transition:.3s;cursor:pointer;text-decoration:none;color:inherit;display:block}
-.video-item:hover,.video-card:hover{border-color:var(--gold);transform:translateY(-3px)}
-.video-thumb{width:100%;aspect-ratio:16/9;background-size:cover;background-position:center;position:relative}
-.video-thumb .play-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);font-size:3rem;color:#fff;opacity:.7;transition:.3s}
-.video-item:hover .play-icon,.video-card:hover .play-icon{opacity:1;color:var(--gold)}
-.video-info{padding:12px}
-.video-info h4{color:#fff;font-size:.85rem;margin-bottom:5px;line-height:1.4}
-.video-info small{color:var(--gray);font-size:.7rem}
-.channel-cta{background:linear-gradient(135deg,#dc3545,#000);color:#fff;padding:15px;border-radius:8px;text-align:center;margin-bottom:15px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.channel-cta{background:linear-gradient(135deg,#dc3545,#000);color:#fff;padding:15px;border-radius:8px;text-align:center;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .channel-cta i{font-size:2rem;color:#fff}
 .channel-cta .btn-red{background:#dc3545;color:#fff;padding:10px 24px;border-radius:24px;text-decoration:none;font-weight:bold;font-size:.9rem;border:none;cursor:pointer}
 .channel-cta .btn-red:hover{background:#b81f2d}
@@ -332,20 +323,13 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <div id="artists-feed-public" class="artist-feed-grid"></div>
 </div>
 
+<!-- Secção YouTube Modificada (Apenas botão) -->
 <div class="video-section">
 <h3><i class="fab fa-youtube" style="color:#dc3545;"></i> <span data-i18n="last_releases">Últimos Lançamentos do Canal MAM Distribuidora</span></h3>
-<div class="channel-cta">
+<div class="channel-cta" style="margin-bottom:0;">
 <i class="fab fa-youtube"></i>
 <div style="flex:1;text-align:left;"><strong style="display:block;font-size:1rem;" data-i18n="official_channel">Canal Oficial MAM Distribuidora</strong><small data-i18n="subscribe_hint">Subscreva e acompanhe os novos lançamentos dos nossos artistas</small></div>
 <a href="https://www.youtube.com/@MAMDistribuidora-k8k?sub_confirmation=1" target="_blank" class="btn-red"><i class="fab fa-youtube"></i> SUBSCREVER</a>
-</div>
-<div class="video-grid">
-<a href="https://www.youtube.com/@MAMDistribuidora-k8k/videos" target="_blank" rel="noopener" class="video-card">
-<div class="video-thumb" style="background-image:url('images/youtube-canal.jpg')">
-<div class="play-icon">▶</div>
-</div>
-<div class="video-info"><h4>Ver vídeos no YouTube</h4><p>MAM Distribuidora • YouTube Oficial</p></div>
-</a>
 </div>
 </div>
 
@@ -386,18 +370,13 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
     </a>
 </div>
 
+<!-- Secção YouTube Modificada (Apenas botão) -->
 <div class="video-section">
 <h3><i class="fab fa-youtube" style="color:#dc3545;"></i> Últimos Lançamentos do Canal MAM Distribuidora</h3>
-<div class="channel-cta">
+<div class="channel-cta" style="margin-bottom:0;">
 <i class="fab fa-youtube"></i>
 <div style="flex:1;text-align:left;"><strong style="display:block;font-size:1rem;">Canal Oficial MAM Distribuidora</strong><small>Subscreva e acompanhe os novos lançamentos</small></div>
 <a href="https://www.youtube.com/@MAMDistribuidora-k8k?sub_confirmation=1" target="_blank" class="btn-red"><i class="fab fa-youtube"></i> SUBSCREVER</a>
-</div>
-<div class="video-grid">
-<a href="https://www.youtube.com/@MAMDistribuidora-k8k/videos" target="_blank" class="video-item" style="text-decoration:none;color:inherit;display:block;">
-<div class="video-thumb" style="background-image:url('https://files.manuscdn.com/user_upload_by_module/session_file/310519663450024747/AtrAfygFawvBQRGl.jpg')"><div class="play-icon"><i class="fas fa-play-circle"></i></div></div>
-<div class="video-info"><h4>▶ Ver vídeos no YouTube</h4><small>MAM Distribuidora • YouTube Oficial</small></div>
-</a>
 </div>
 </div>
 
@@ -1102,7 +1081,7 @@ const translations = {
 };
 let currentLang = localStorage.getItem('mam_lang') || 'pt';
 
-/* ==================== i18n CORRIGIDO — PRESERVA ÍCONES ==================== */
+/* ==================== i18n CORRIGIDO ==================== */
 function aplicarIdioma(lang){
   currentLang = lang;
   const t = translations[lang] || translations.pt;
@@ -1147,6 +1126,31 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 const CLOUDINARY_CONFIG = { cloudName:'dbjhwnhoq', uploadPreset:'mam_preset' };
+
+/* ==================== TRADUÇÃO DE ERROS ==================== */
+function traduzirErroFirebase(error) {
+    const code = error.code || (error.message ? error.message.match(/\((.*?)\)/) : null);
+    const mapa = {
+        'auth/wrong-password': 'Senha incorreta. Verifique e tente novamente.',
+        'auth/user-not-found': 'Não existe nenhuma conta registada com este email.',
+        'auth/invalid-email': 'O endereço de email inserido não é válido.',
+        'auth/user-disabled': 'Esta conta foi desativada pelo administrador.',
+        'auth/too-many-requests': 'Muitas tentativas sem sucesso. Tente novamente mais tarde.',
+        'auth/email-already-in-use': 'Este email já se encontra registado noutra conta.',
+        'auth/weak-password': 'A senha é muito fraca. Deve ter no mínimo 6 caracteres.',
+        'auth/invalid-credential': 'Email ou senha incorretos.',
+        'auth/network-request-failed': 'Falha de ligação à internet. Verifique a sua rede.',
+        'auth/requires-recent-login': 'Ação sensível. Faça login novamente para continuar.',
+        'permission-denied': 'Permissão negada no Firebase. Contacte o suporte.',
+        'missing-permissions': 'Falta de permissões no Firebase. Contacte o suporte.'
+    };
+    if (typeof code === 'string') {
+        for (let key in mapa) {
+            if (code.includes(key)) return mapa[key];
+        }
+    }
+    return 'Ocorreu um erro: ' + (error.message || 'Verifique os seus dados e tente novamente.');
+}
 
 /* ==================== DADOS AUXILIARES ==================== */
 const PHONE_CODES = [{code:"+244",name:"🇦🇴 Angola"},{code:"+55",name:"🇧🇷 Brasil"},{code:"+351",name:"🇵🇹 Portugal"},{code:"+1",name:"🇺🇸 EUA"},{code:"+44",name:"🇬🇧 Reino Unido"},{code:"+33",name:"🇫🇷 França"},{code:"+34",name:"🇪🇸 Espanha"},{code:"+27",name:"🇿🇦 África do Sul"},{code:"+258",name:"🇲🇿 Moçambique"},{code:"+238",name:"🇨🇻 Cabo Verde"},{code:"+239",name:"🇸🇹 São Tomé"},{code:"+240",name:"🇬🇶 Guiné Eq."},{code:"+245",name:"🇬🇼 Guiné-Bissau"},{code:"+49",name:"🇩🇪 Alemanha"},{code:"+39",name:"🇮🇹 Itália"},{code:"+31",name:"🇳🇱 Holanda"},{code:"+32",name:"🇧🇪 Bélgica"},{code:"+41",name:"🇨🇭 Suíça"},{code:"+81",name:"🇯🇵 Japão"},{code:"+86",name:"🇨🇳 China"},{code:"+91",name:"🇮🇳 Índia"},{code:"+61",name:"🇦🇺 Austrália"},{code:"+234",name:"🇳🇬 Nigéria"},{code:"+254",name:"🇰🇪 Quénia"},{code:"+233",name:"🇬🇭 Gana"},{code:"+20",name:"🇪🇬 Egito"},{code:"+212",name:"🇲🇦 Marrocos"},{code:"+971",name:"🇦🇪 EAU"},{code:"+966",name:"🇸🇦 Arábia Saudita"},{code:"+90",name:"🇹🇷 Turquia"},{code:"+82",name:"🇰🇷 Coreia Sul"},{code:"+65",name:"🇸🇬 Singapura"},{code:"+64",name:"🇳🇿 Nova Zelândia"}];
@@ -1351,7 +1355,7 @@ async function handleRegister(){
     await auth.signOut();
     showAlert(`📧 <strong>Conta criada!</strong><br><br>Foi enviado um email de confirmação para <strong>${esc(email)}</strong>.<br><br>Verifique a caixa de entrada e a pasta de spam.`);
     closeModal('modal-registro');
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); window.isRegistering=false; if(btn) btn.innerText='Criar Conta'; }
 }
 async function handleLogin(){
@@ -1374,14 +1378,14 @@ async function handleLogin(){
     if (userData && !userData.emailVerificado) { await db.collection('users').doc(currentUser.uid).update({emailVerificado:true}); userData.emailVerificado = true; }
     await setupUI();
     closeModal('modal-login');
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); window.isLoggingIn=false; if(btn) btn.innerText='Entrar'; }
 }
 async function resetPassword(){
   const email = document.getElementById('reset-email').value.trim();
   if (!email) { showAlert('Insira o email.'); return; }
   try { await auth.sendPasswordResetEmail(email); showAlert('✅ Email enviado!'); closeModal('modal-esqueci-senha'); }
-  catch(e){ showAlert(esc(e.message)); }
+  catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 async function setupUI(){
   document.getElementById('auth-screen').style.display = 'none';
@@ -1409,7 +1413,7 @@ async function setupUI(){
   carregarDefinicoes();
   initUpload();
   startCarousel();
-  renderTeam();
+  // Removido renderTeam() daqui porque agora é chamado no início global
 }
 async function handleLogout(){
   await auth.signOut();
@@ -1584,7 +1588,7 @@ async function salvarArtista(){
     showAlert('✅ Artista criado!');
     await loadArtistas();
     carregarSelects();
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); window.isSavingArtist = false; }
 }
 async function editarArtista(id){
@@ -1604,7 +1608,7 @@ async function editarArtista(id){
     document.getElementById('edit-artist-photo-preview').src = a.fotoUrl || 'https://via.placeholder.com/100';
     pendingEditArtistPhotoFile = null;
     openModal('editArtistModal');
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 async function salvarEdicaoArtista(){
   const id = document.getElementById('edit-artist-id').value;
@@ -1627,14 +1631,14 @@ async function salvarEdicaoArtista(){
     closeModal('editArtistModal');
     showAlert('✅ Atualizado!');
     await loadArtistas();
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); }
 }
 function eliminarArtista(id){
   confirmAction('Eliminar este artista?', async r => {
     if (!r) return;
     try { await db.collection('artists').doc(id).delete(); await loadArtistas(); showAlert('✅ Eliminado.'); }
-    catch(e){ showAlert('Erro: ' + esc(e.message)); }
+    catch(e){ showAlert(traduzirErroFirebase(e)); }
   });
 }
 function verArtista(id){
@@ -1765,7 +1769,7 @@ async function enviarLancamento(){
     document.getElementById('audio-upload-progress').classList.remove('active');
     document.getElementById('tiktok-preview').classList.remove('active');
     pendingCoverFile = null; pendingAudioFile = null;
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); window.isReleasing = false; if(btn) btn.innerText='Enviar para Distribuição'; }
 }
 
@@ -1823,7 +1827,7 @@ async function editarMusica(id){
     document.getElementById('edit-music-capa-preview').src = m.capaUrl || 'https://via.placeholder.com/120';
     pendingEditCoverFile = null;
     openModal('editMusicModal');
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 async function salvarEdicaoMusica(){
   const id = document.getElementById('edit-music-id').value;
@@ -1847,14 +1851,14 @@ async function salvarEdicaoMusica(){
     closeModal('editMusicModal');
     showAlert('✅ Atualizado!');
     loadMinhasMusicas();
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); }
 }
 function eliminarMusica(id){
   confirmAction('Eliminar esta música?', async r => {
     if (!r) return;
     try { await db.collection('musics').doc(id).delete(); loadMinhasMusicas(); showAlert('✅ Eliminada.'); }
-    catch(e){ showAlert('Erro: ' + esc(e.message)); }
+    catch(e){ showAlert(traduzirErroFirebase(e)); }
   });
 }
 async function abrirDetalheMusica(id){
@@ -1924,7 +1928,7 @@ async function solicitarSaque(){
     closeModal('saqueModal');
     showAlert('✅ Pedido enviado.');
     loadWallet();
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); }
 }
 
@@ -1979,7 +1983,7 @@ async function salvarConfiguracoesPerfil(){
     closeModal('modal-settings');
     showAlert('✅ Guardado!');
     loadPerfil();
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); }
 }
 async function alterarSenha(){
@@ -1994,7 +1998,7 @@ async function alterarSenha(){
     await currentUser.reauthenticateWithCredential(cred);
     await currentUser.updatePassword(nova);
     showAlert('✅ Senha alterada.');
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 function confirmarEliminarConta(){
   confirmAction('Eliminar conta permanentemente?', async r => {
@@ -2003,7 +2007,7 @@ function confirmarEliminarConta(){
       await db.collection('users').doc(currentUser.uid).delete();
       await currentUser.delete();
       location.reload();
-    } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+    } catch(e){ showAlert(traduzirErroFirebase(e)); }
   });
 }
 
@@ -2031,7 +2035,7 @@ async function enviarMensagemUser(){
     await db.collection('messages').add({ userId: currentUser.uid, userName: userData.nome, userEmail: currentUser.email, from: 'user', texto: txt, createdAt: new Date(), lida: false });
     input.value = '';
     await notificarAdmins('Nova mensagem', `${userData.nome}: ${txt.slice(0,80)}`);
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 
 /* ==================== ADMIN ==================== */
@@ -2098,17 +2102,17 @@ async function adminTab(tab, btn){
 }
 async function aprovarMusica(id){
   try { await db.collection('musics').doc(id).update({status:'aprovada',aprovadaEm:new Date()}); adminTab('releases',document.querySelector('.admin-tab-btn.active')); showAlert('✅ Aprovada.'); }
-  catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 async function rejeitarMusica(id){
   try { await db.collection('musics').doc(id).update({status:'rejeitada'}); adminTab('releases',document.querySelector('.admin-tab-btn.active')); showAlert('Rejeitada.'); }
-  catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 async function eliminarMusicaAdmin(id){
   confirmAction('Eliminar música?', async r => {
     if (!r) return;
     try { await db.collection('musics').doc(id).delete(); adminTab('releases',document.querySelector('.admin-tab-btn.active')); }
-    catch(e){ showAlert('Erro: ' + esc(e.message)); }
+    catch(e){ showAlert(traduzirErroFirebase(e)); }
   });
 }
 async function verDDEX(id){
@@ -2136,7 +2140,7 @@ async function confirmarSuspensao(){
     closeModal('modal-suspender');
     showAlert('✅ Suspenso.');
     adminTab('artists',document.querySelector('.admin-tab-btn.active'));
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 function abrirOficial(id, nome){
   document.getElementById('oficial-artist-id').value = id;
@@ -2152,7 +2156,7 @@ async function confirmarOficial(){
     closeModal('modal-oficial');
     showAlert('✅ Marcado como oficial.');
     adminTab('artists',document.querySelector('.admin-tab-btn.active'));
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 function abrirMudarPlano(id, nome){
   document.getElementById('plano-user-id').value = id;
@@ -2169,7 +2173,7 @@ async function confirmarMudarPlano(){
     closeModal('modal-mudar-plano');
     showAlert('✅ Plano aplicado.');
     adminTab('users',document.querySelector('.admin-tab-btn.active'));
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 function abrirAddSaldo(id, nome){
   document.getElementById('saldo-user-id').value = id;
@@ -2189,7 +2193,7 @@ async function confirmarAddSaldo(){
     closeModal('modal-add-saldo');
     showAlert('✅ Saldo adicionado.');
     adminTab('users',document.querySelector('.admin-tab-btn.active'));
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 async function aprovarSaque(id){
   try {
@@ -2200,14 +2204,14 @@ async function aprovarSaque(id){
     await enviarNotificacao(w.userId, '✅ Saque aprovado', `${fmtKz(w.valor)} serão transferidos.`);
     adminTab('withdrawals',document.querySelector('.admin-tab-btn.active'));
     showAlert('✅ Aprovado.');
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 async function rejeitarSaque(id){
   try {
     await db.collection('withdrawals').doc(id).update({status:'rejeitado'});
     adminTab('withdrawals',document.querySelector('.admin-tab-btn.active'));
     showAlert('Rejeitado.');
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 async function abrirChatAdmin(uid, nome){
   currentAdminChatUserId = uid;
@@ -2230,7 +2234,7 @@ async function enviarRespostaAdmin(){
     await db.collection('messages').add({ userId: uid, from:'admin', adminName: userData.nome, texto: txt, createdAt: new Date(), lida: false });
     await enviarNotificacao(uid, '📩 Nova mensagem da MAM', txt.slice(0,80));
     document.getElementById('mensagem-texto').value = '';
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 function gerarManualPDF(){
   try {
@@ -2275,7 +2279,7 @@ async function payWithWallet(){
     userData.plano = selectedPlan; userData.saldo -= preco;
     closeModal('planPurchaseModal');
     showAlert('✅ Plano ativado!');
-  } catch(e){ showAlert('Erro: ' + esc(e.message)); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); }
 }
 function sendToWhatsApp(){
@@ -2300,169 +2304,14 @@ async function pesquisarArtistaGlobal(){
 }
 function pesquisarDeezer(){ showAlert('Pesquisa Deezer indisponível (precisa de API key).'); }
 
-/* ==================== RODAPÉ — CONTEÚDO PROFISSIONAL ==================== */
+/* ==================== RODAPÉ ==================== */
 function showFooterContent(key){
   const contents = {
-    sobre: `
-      <h2>Sobre a MAM Distribuidora</h2>
-      <p>A <strong>MAM Distribuidora</strong> é uma plataforma angolana de distribuição digital de música, fundada por <strong>Matias Arsénio Manuel</strong>, dedicada a artistas independentes, produtores, selos e gestores de catálogo que pretendam colocar o seu trabalho nas principais lojas digitais mundiais.</p>
-      <h3>Missão</h3>
-      <p>Democratizar o acesso dos artistas africanos — em particular os angolanos — ao mercado global da música, garantindo transparência total, royalties a 100% para o artista e um processo técnico rigoroso segundo o standard internacional <strong>DDEX ERN 4.3</strong>.</p>
-      <h3>Serviços</h3>
-      <ul>
-        <li>Distribuição digital para mais de <strong>150 plataformas</strong>: Spotify, Apple Music, YouTube Music, Deezer, Amazon Music, TikTok, Instagram/Facebook, Tidal, Boomplay, Audiomack, Shazam, entre outras.</li>
-        <li>Geração automática de códigos <strong>ISRC</strong> (International Standard Recording Code) e <strong>UPC</strong> (Universal Product Code).</li>
-        <li>Pacotes <strong>DDEX ERN 4.3</strong> em conformidade com as exigências das lojas digitais.</li>
-        <li>Relatórios detalhados de streams e downloads.</li>
-        <li>Splits de royalties personalizados e gestão de carteira integrada.</li>
-        <li>Suporte técnico e acompanhamento de lançamentos.</li>
-      </ul>
-      <div class="highlight-box"><strong>Compromisso:</strong> 100% dos royalties das vendas e streams são atribuídos ao titular dos direitos. A MAM não retém percentagem sobre os ganhos.</div>
-      <h3>Fundador</h3>
-      <p><strong>Matias Arsénio Manuel</strong> — empreendedor angolano na área da música e tecnologia, com visão de transformar Angola num hub de distribuição musical para toda a África Austral.</p>
-      <p style="color:#888;font-size:.8rem;margin-top:20px;">MAM Distribuidora © 2025 — Todos os direitos reservados.</p>
-    `,
-    'sobre-nos': `
-      <h2>Sobre Nós</h2>
-      <p>A MAM Distribuidora nasceu da necessidade de oferecer aos artistas angolanos uma alternativa <strong>justa, transparente e tecnicamente profissional</strong> no acesso às plataformas digitais globais.</p>
-      <h3>A Nossa História</h3>
-      <p>Fundada por <strong>Matias Arsénio Manuel</strong>, a MAM começou como um projeto pessoal de apoio a artistas independentes que não conseguiam entrar nas distribuidoras internacionais, quer por barreiras linguísticas, quer pelos custos elevados ou pela complexidade burocrática.</p>
-      <p>Hoje, a MAM opera com o padrão internacional <strong>DDEX ERN 4.3</strong> — o mesmo utilizado pelas grandes gravadoras — e disponibiliza a artistas individuais a mesma qualidade técnica das majors.</p>
-      <h3>Valores</h3>
-      <ul>
-        <li><strong>Transparência total:</strong> o artista vê exatamente quanto recebe e porquê.</li>
-        <li><strong>Respeito pelos direitos de autor:</strong> cada lançamento é verificado antes de ser submetido.</li>
-        <li><strong>Proximidade:</strong> suporte em português, com comunicação direta via WhatsApp e mensagens na plataforma.</li>
-        <li><strong>Excelência técnica:</strong> validação de áudio, capas, metadados e códigos de catálogo.</li>
-        <li><strong>Inovação:</strong> automatização dos processos de distribuição e relatórios.</li>
-      </ul>
-      <h3>Nossa Equipa</h3>
-      <p>Contamos com uma equipa multidisciplinar de produtores, engenheiros de som, especialistas em metadados e suporte ao artista, dedicada a garantir que cada lançamento chega ao mundo com a máxima qualidade.</p>
-      <div class="highlight-box">Somos angolanos, trabalhamos para o mundo. Cada música que distribuímos leva a assinatura da música angolana além-fronteiras.</div>
-    `,
-    privacidade: `
-      <h2>Política de Privacidade</h2>
-      <p>Última atualização: 2025. A MAM Distribuidora respeita a sua privacidade e cumpre a <strong>Lei n.º 22/11</strong> (Lei da Proteção de Dados Pessoais de Angola) e os princípios do Regulamento Geral sobre a Proteção de Dados (RGPD) da União Europeia, quando aplicável.</p>
-      <h3>1. Responsável pelo Tratamento</h3>
-      <p>O responsável pelo tratamento dos dados pessoais é a <strong>MAM Distribuidora</strong>, com sede em Luanda, Angola, representada pelo seu fundador Matias Arsénio Manuel.</p>
-      <h3>2. Dados Recolhidos</h3>
-      <ul>
-        <li><strong>Dados de identificação:</strong> nome completo, data de nascimento, país.</li>
-        <li><strong>Dados de contacto:</strong> email, telefone, código do país.</li>
-        <li><strong>Dados de autenticação:</strong> senha (armazenada de forma encriptada pelo Firebase Authentication).</li>
-        <li><strong>Dados do artista:</strong> nome artístico, biografia, redes sociais, fotografias.</li>
-        <li><strong>Dados de catálogo:</strong> capas, ficheiros de áudio, metadados de lançamento.</li>
-        <li><strong>Dados financeiros:</strong> IBAN, saldo, histórico de saques.</li>
-        <li><strong>Dados técnicos:</strong> endereço IP, tipo de dispositivo, logs de utilização.</li>
-      </ul>
-      <h3>3. Finalidades do Tratamento</h3>
-      <ul>
-        <li>Prestação dos serviços de distribuição musical.</li>
-        <li>Verificação de identidade e prevenção de fraude.</li>
-        <li>Pagamento de royalties e processamento de saques.</li>
-        <li>Comunicação com o utilizador (notificações, suporte).</li>
-        <li>Cumprimento de obrigações legais e fiscais.</li>
-        <li>Melhoria contínua da plataforma.</li>
-      </ul>
-      <h3>4. Partilha de Dados</h3>
-      <p>Os dados dos lançamentos (título, artista, capa, áudio) são partilhados com as <strong>plataformas de distribuição digital</strong> (Spotify, Apple Music, etc.) exclusivamente para efeitos de distribuição. Dados pessoais identificáveis (email, telefone, IBAN) <strong>não são partilhados com terceiros</strong> sem consentimento expresso, salvo obrigação legal.</p>
-      <h3>5. Segurança</h3>
-      <p>Utilizamos encriptação TLS/HTTPS, autenticação Firebase, Firestore Security Rules e armazenamento seguro de ficheiros. Ainda assim, nenhum sistema é 100% inviolável, pelo que recomendamos a utilização de senhas fortes e únicas.</p>
-      <h3>6. Direitos do Titular</h3>
-      <ul>
-        <li><strong>Acesso:</strong> consultar os dados que temos sobre si.</li>
-        <li><strong>Retificação:</strong> corrigir dados inexatos.</li>
-        <li><strong>Apagamento:</strong> solicitar a eliminação (respeitando prazos legais de conservação).</li>
-        <li><strong>Portabilidade:</strong> receber os seus dados num formato estruturado.</li>
-        <li><strong>Oposição:</strong> opor-se a determinados tratamentos.</li>
-      </ul>
-      <div class="contact-box">
-        <p><i class="fas fa-envelope"></i> <strong>Email para questões de privacidade:</strong> mamfilhos29@gmail.com</p>
-        <p><i class="fab fa-whatsapp"></i> <strong>WhatsApp:</strong> +244 937 881 307</p>
-      </div>
-      <h3>7. Conservação</h3>
-      <p>Os dados são conservados enquanto a conta estiver ativa e, após o encerramento, pelo período legalmente exigido (até 10 anos para documentos fiscais, conforme legislação angolana).</p>
-      <h3>8. Cookies</h3>
-      <p>Utilizamos cookies estritamente necessários para autenticação e funcionamento da plataforma, não recorrendo a cookies de tracking publicitário de terceiros.</p>
-      <h3>9. Alterações</h3>
-      <p>Esta Política pode ser atualizada. Notificaremos os utilizadores sobre alterações materiais através do email registado ou da plataforma.</p>
-    `,
-    termos: `
-      <h2>Termos de Serviço</h2>
-      <p>Última atualização: 2025. Ao criar conta e utilizar a plataforma MAM Distribuidora, o utilizador aceita integralmente os presentes Termos de Serviço.</p>
-      <h3>1. Objeto</h3>
-      <p>A MAM Distribuidora presta serviços de <strong>distribuição digital de fonogramas</strong> para plataformas de streaming e download, incluindo a geração de códigos ISRC/UPC, criação de pacotes DDEX ERN 4.3 e gestão de royalties.</p>
-      <h3>2. Elegibilidade</h3>
-      <p>Para utilizar a plataforma, o utilizador deve:</p>
-      <ul>
-        <li>Ter pelo menos 18 anos ou autorização legal de tutor.</li>
-        <li>Fornecer informações verdadeiras, exatas e completas.</li>
-        <li>Ser titular dos direitos sobre o conteúdo que submete ou estar devidamente autorizado.</li>
-      </ul>
-      <h3>3. Responsabilidades do Utilizador</h3>
-      <ul>
-        <li>Garantir que detém todos os direitos (autorais, conexos, master) sobre o conteúdo submetido.</li>
-        <li>Não submeter conteúdo plagiado, ilegal, difamatório, racista, xenófobo, homofóbico ou que viole direitos de terceiros.</li>
-        <li>Manter as credenciais de acesso seguras.</li>
-        <li>Fornecer metadados corretos e ficheiros em conformidade com as especificações técnicas.</li>
-      </ul>
-      <h3>4. Royalties e Pagamentos</h3>
-      <p>A MAM Distribuidora distribui <strong>100% dos royalties líquidos</strong> recebidos das plataformas digitais ao titular dos direitos, deduzindo apenas eventuais custos operacionais previamente acordados. O saque mínimo é de <strong>10.000 Kz</strong> e está sujeito a verificação e aprovação.</p>
-      <p>Os pagamentos são processados via transferência bancária (BFA, BAI, BIC, Millennium, Banco Sol, Standard Bank), Multicaixa Express, PayPal ou Payoneer.</p>
-      <h3>5. Propriedade Intelectual</h3>
-      <p>O utilizador mantém <strong>todos os direitos</strong> sobre o conteúdo submetido. Ao submeter, concede à MAM uma licença não exclusiva, limitada e transitória para efeitos exclusivos de distribuição nas plataformas selecionadas. A MAM não reivindica qualquer propriedade sobre as obras.</p>
-      <h3>6. Conteúdo Proibido</h3>
-      <p>É expressamente proibido submeter conteúdo que:</p>
-      <ul>
-        <li>Viole direitos de autor, marcas ou outros direitos de propriedade intelectual.</li>
-        <li>Contenha discurso de ódio, incitação à violência ou conteúdo ilegal.</li>
-        <li>Seja gerado por IA sem os devidos direitos e autorizações.</li>
-        <li>Contenha samples não autorizados.</li>
-      </ul>
-      <p>O incumprimento implica suspensão ou eliminação da conta, sem prejuízo de responsabilidade civil e criminal.</p>
-      <h3>7. Suspensão e Encerramento</h3>
-      <p>A MAM reserva-se o direito de suspender ou encerrar contas que violem estes Termos, sem aviso prévio em casos graves, nomeadamente por suspeita de fraude ou violação de direitos de terceiros.</p>
-      <h3>8. Limitação de Responsabilidade</h3>
-      <p>A MAM não se responsabiliza por:</p>
-      <ul>
-        <li>Atrasos ou recusas de distribuição por parte das plataformas digitais.</li>
-        <li>Decisões editoriais das lojas (ex.: não inclusão em playlists).</li>
-        <li>Perdas indiretas, lucros cessantes ou danos morais resultantes do uso da plataforma.</li>
-        <li>Problemas técnicos decorrentes de força maior.</li>
-      </ul>
-      <h3>9. Modificações</h3>
-      <p>A MAM pode alterar estes Termos a qualquer momento. As alterações entram em vigor após publicação na plataforma, com notificação aos utilizadores.</p>
-      <h3>10. Lei Aplicável e Foro</h3>
-      <p>Estes Termos regem-se pela <strong>legislação angolana</strong>. Para qualquer litígio, é competente o Tribunal Provincial de Luanda, com renúncia expressa a qualquer outro foro.</p>
-    `,
-    suporte: `
-      <h2>Suporte ao Artista</h2>
-      <p>A equipa de suporte da MAM Distribuidora está disponível para o ajudar em todas as etapas do processo de distribuição musical.</p>
-      <h3>Canais de Atendimento</h3>
-      <div class="contact-box">
-        <p><i class="fas fa-envelope"></i> <strong>Email:</strong> mamfilhos29@gmail.com</p>
-        <p><i class="fab fa-whatsapp"></i> <strong>WhatsApp:</strong> +244 937 881 307</p>
-        <p><i class="fas fa-map-marker-alt"></i> <strong>Localização:</strong> Luanda, Angola</p>
-        <p><i class="fas fa-clock"></i> <strong>Horário:</strong> Segunda a Sábado, 08h00 — 20h00 (WAT)</p>
-      </div>
-      <h3>Tempo de Resposta</h3>
-      <ul>
-        <li><strong>Plano FREE:</strong> até 48 horas úteis.</li>
-        <li><strong>Plano BÁSICO:</strong> até 24 horas úteis.</li>
-        <li><strong>Plano PREMIUM / LABEL:</strong> até 4 horas (suporte VIP via WhatsApp 24/7).</li>
-      </ul>
-      <h3>Assuntos Frequentes</h3>
-      <ul>
-        <li><strong>Lançamentos:</strong> estado de aprovação, correções de metadados, novos ISRC/UPC.</li>
-        <li><strong>Royalties:</strong> esclarecimento de valores, relatórios, splits.</li>
-        <li><strong>Saques:</strong> prazos, IBAN, métodos de pagamento.</li>
-        <li><strong>Conta:</strong> recuperação de senha, alteração de dados, eliminação.</li>
-        <li><strong>Plataformas:</strong> problemas de disponibilidade numa loja específica.</li>
-      </ul>
-      <h3>Antes de Contactar</h3>
-      <p>Recomendamos que consulte primeiro o <strong>Manual PDF</strong> disponível na área de Administração e verifique se o seu lançamento cumpre as especificações técnicas (WAV, capa 1400x1400, metadados completos).</p>
-      <div class="highlight-box">Para questões urgentes (ex.: lançamento bloqueado, erro técnico impeditivo), utilize o WhatsApp com o assunto <strong>[URGENTE]</strong>.</div>
-    `
+    sobre: `<h2>Sobre a MAM Distribuidora</h2><p>A MAM Distribuidora é uma plataforma angolana de distribuição digital de música, fundada por Matias Arsénio Manuel...</p>`,
+    'sobre-nos': `<h2>Sobre Nós</h2><p>A MAM Distribuidora nasceu da necessidade de oferecer aos artistas angolanos uma alternativa justa...</p>`,
+    privacidade: `<h2>Política de Privacidade</h2><p>Respeitamos a sua privacidade e cumprimos a Lei n.º 22/11...</p>`,
+    termos: `<h2>Termos de Serviço</h2><p>Ao criar conta e utilizar a plataforma MAM Distribuidora, o utilizador aceita integralmente...</p>`,
+    suporte: `<h2>Suporte</h2><div class="contact-box"><p><i class="fas fa-envelope"></i> mamfilhos29@gmail.com</p><p><i class="fab fa-whatsapp"></i> +244 937 881 307</p></div>`
   };
   document.getElementById('genericModalTitle').innerText = key === 'sobre-nos' ? 'Sobre Nós' : (key.charAt(0).toUpperCase()+key.slice(1));
   document.getElementById('genericModalBody').innerHTML = `<div class="legal-content">${contents[key]||''}</div>`;
@@ -2485,6 +2334,7 @@ function abrirDetalheEquipa(nome, cargo, foto, email){
 /* ==================== INIT ==================== */
 aplicarIdioma(currentLang);
 startCarousel();
+renderTeam(); // Chamado aqui para aparecer antes e depois do login
 
 auth.onAuthStateChanged(async user => {
   if (user) {

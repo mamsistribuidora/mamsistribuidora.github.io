@@ -36,7 +36,7 @@ label{display:block;color:var(--gold);font-size:.8rem;margin-bottom:6px;font-wei
 input,select,textarea{width:100%;padding:14px;background:#000;border:1px solid #333;color:var(--text);border-radius:8px;margin-bottom:15px;font-size:.95rem}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 10px rgba(212,175,55,.2)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px}
-.phone-group{display:grid;grid-template-columns:170px 1fr;gap:10px;margin-bottom:15px}
+.phone-group{display:grid;grid-template-columns:180px 1fr;gap:10px;margin-bottom:15px}
 .phone-group select,.phone-group input{margin-bottom:0}
 .btn{width:100%;padding:14px;background:var(--gold);color:#000;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:.9rem;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn:hover{background:#e5c04a}
@@ -563,7 +563,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <h3>ENTRAR</h3>
 <label>Email</label><input type="email" id="login-email">
 <label>Telefone (com código do país)</label>
-<div class="phone-group"><select id="login-phone-code"></select><input type="tel" id="login-telefone" placeholder="937881307"></div>
+<div class="phone-group"><select id="login-phone-code" onchange="atualizarExemploTelefone('login')"></select><input type="tel" id="login-telefone" placeholder="937881307"></div>
 <label>Senha</label><div style="position:relative;"><input type="password" id="login-pass"><button type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gold);" onclick="togglePassword('login-pass')"><i class="fas fa-eye"></i></button></div>
 <label>Receber código por:</label>
 <select id="login-metodo-codigo"><option value="email">Email</option><option value="sms">SMS (Telefone)</option></select>
@@ -579,8 +579,8 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <label>Email *</label><input type="email" id="reg-email">
 <label>Data de Nascimento *</label><input type="date" id="reg-data-nascimento" max="2010-12-31">
 <label>Telefone * (com código do país)</label>
-<div class="phone-group"><select id="reg-phone-code"></select><input type="tel" id="reg-telefone" placeholder="937881307"></div>
-<p class="help-text">Escolha o código do país e escreva apenas o número. Ex: (+244) 937881307</p>
+<div class="phone-group"><select id="reg-phone-code" onchange="atualizarExemploTelefone('reg')"></select><input type="tel" id="reg-telefone" placeholder="937881307"></div>
+<p class="help-text" id="reg-telefone-ajuda">Escolha o código do país e escreva apenas o número. Ex: (+244) 937881307</p>
 <label>Senha *</label><div style="position:relative;"><input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres"><button type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gold);" onclick="togglePassword('reg-pass')"><i class="fas fa-eye"></i></button></div>
 <label>Confirmar Senha *</label><div style="position:relative;"><input type="password" id="reg-pass-confirm"><button type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gold);" onclick="togglePassword('reg-pass-confirm')"><i class="fas fa-eye"></i></button></div>
 <button class="btn" id="btn-register-action" onclick="handleRegister()">Criar Conta</button>
@@ -608,7 +608,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <input type="file" id="settings-foto-file" accept="image/*" style="display:none;">
 <label>Nome Completo</label><input type="text" id="settings-nome">
 <label>Data de Nascimento</label><input type="date" id="settings-data-nascimento">
-<label>Telefone</label><div class="phone-group"><select id="settings-phone-code"></select><input type="tel" id="settings-telefone"></div>
+<label>Telefone</label><div class="phone-group"><select id="settings-phone-code" onchange="atualizarExemploTelefone('settings')"></select><input type="tel" id="settings-telefone"></div>
 <label>País</label><select id="settings-pais"></select>
 <button class="btn" onclick="salvarConfiguracoesPerfil()">Guardar</button>
 </div>
@@ -758,6 +758,9 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn" onclick="closeModal('modal-team-details')">Fechar</button>
 </div></div>
 
+<!-- Contentor invisível do reCAPTCHA -->
+<div id="recaptcha-container"></div>
+
 <script>
 /* ==================== FIREBASE CONFIG ==================== */
 const firebaseConfig = {
@@ -777,7 +780,6 @@ const CLOUDINARY_CONFIG = { cloudName:'dbjhwnhoq', uploadPreset:'mam_preset' };
 emailjs.init({ publicKey: "vuAVZ5U4IRBZcsIon" });
 const EMAILJS_SERVICE_ID = "service_8zhcg89";
 const EMAILJS_TEMPLATE_ID = "template_confirmacao";
-const EMAILJS_WELCOME_TEMPLATE = "template_boasvindas";
 
 function traduzirErroFirebase(error) {
   const code = error.code || (error.message ? error.message.match(/\((.*?)\)/) : null);
@@ -794,33 +796,69 @@ function traduzirErroFirebase(error) {
     'auth/requires-recent-login': 'Faça login novamente para continuar.',
     'permission-denied': 'Permissão negada no Firebase. Verifique as Firestore Rules.',
     'missing-permissions': 'Falta de permissões no Firebase.',
-    'auth/invalid-phone-number': 'Número de telefone inválido. Use o código do país correto.',
+    'auth/invalid-phone-number': 'Número de telefone inválido. Verifique o código do país.',
     'auth/missing-phone-number': 'Falta o número de telefone.'
   };
   if (typeof code === 'string') { for (let key in mapa) { if (code.includes(key)) return mapa[key]; } }
   return 'Ocorreu um erro: ' + (error.message || 'Verifique os dados e tente novamente.');
 }
 
-/* ==================== LISTA COMPLETA DE CÓDIGOS TELEFÓNICOS DO MUNDO ==================== */
+/* ==================== TODOS OS CÓDIGOS TELEFÓNICOS DO MUNDO ==================== */
 const PHONE_CODES = [
-{code:"(+244)",name:"🇦🇴 Angola (+244)"},{code:"(+55)",name:"🇧🇷 Brasil (+55)"},{code:"(+351)",name:"🇵🇹 Portugal (+351)"},
-{code:"(+1)",name:"🇺🇸 EUA/Canadá (+1)"},{code:"(+44)",name:"🇬🇧 Reino Unido (+44)"},{code:"(+33)",name:"🇫🇷 França (+33)"},
-{code:"(+34)",name:"🇪🇸 Espanha (+34)"},{code:"(+39)",name:"🇮🇹 Itália (+39)"},{code:"(+49)",name:"🇩🇪 Alemanha (+49)"},
-{code:"(+31)",name:"🇳🇱 Holanda (+31)"},{code:"(+32)",name:"🇧🇪 Bélgica (+32)"},{code:"(+41)",name:"🇨🇭 Suíça (+41)"},
-{code:"(+43)",name:"🇦🇹 Áustria (+43)"},{code:"(+45)",name:"🇩🇰 Dinamarca (+45)"},{code:"(+46)",name:"🇸🇪 Suécia (+46)"},
-{code:"(+47)",name:"🇳🇴 Noruega (+47)"},{code:"(+48)",name:"🇵🇱 Polónia (+48)"},{code:"(+30)",name:"🇬🇷 Grécia (+30)"},
-{code:"(+27)",name:"🇿🇦 África do Sul (+27)"},{code:"(+258)",name:"🇲🇿 Moçambique (+258)"},{code:"(+238)",name:"🇨🇻 Cabo Verde (+238)"},
-{code:"(+239)",name:"🇸🇹 São Tomé (+239)"},{code:"(+240)",name:"🇬🇶 Guiné Eq. (+240)"},{code:"(+245)",name:"🇬🇼 Guiné-Bissau (+245)"},
-{code:"(+234)",name:"🇳🇬 Nigéria (+234)"},{code:"(+254)",name:"🇰🇪 Quénia (+254)"},{code:"(+233)",name:"🇬🇭 Gana (+233)"},
-{code:"(+20)",name:"🇪🇬 Egito (+20)"},{code:"(+212)",name:"🇲🇦 Marrocos (+212)"},{code:"(+216)",name:"🇹🇳 Tunísia (+216)"},
-{code:"(+213)",name:"🇩🇿 Argélia (+213)"},{code:"(+81)",name:"🇯🇵 Japão (+81)"},{code:"(+82)",name:"🇰🇷 Coreia Sul (+82)"},
-{code:"(+86)",name:"🇨🇳 China (+86)"},{code:"(+91)",name:"🇮🇳 Índia (+91)"},{code:"(+61)",name:"🇦🇺 Austrália (+61)"},
-{code:"(+64)",name:"🇳🇿 Nova Zelândia (+64)"},{code:"(+65)",name:"🇸🇬 Singapura (+65)"},{code:"(+60)",name:"🇲🇾 Malásia (+60)"},
-{code:"(+66)",name:"🇹🇭 Tailândia (+66)"},{code:"(+62)",name:"🇮🇩 Indonésia (+62)"},{code:"(+63)",name:"🇵🇭 Filipinas (+63)"},
-{code:"(+971)",name:"🇦🇪 EAU (+971)"},{code:"(+966)",name:"🇸🇦 Arábia Saudita (+966)"},{code:"(+90)",name:"🇹🇷 Turquia (+90)"},
-{code:"(+972)",name:"🇮🇱 Israel (+972)"},{code:"(+7)",name:"🇷🇺 Rússia (+7)"},{code:"(+52)",name:"🇲🇽 México (+52)"},
-{code:"(+54)",name:"🇦🇷 Argentina (+54)"},{code:"(+56)",name:"🇨🇱 Chile (+56)"},{code:"(+57)",name:"🇨🇴 Colômbia (+57)"},
-{code:"(+51)",name:"🇵🇪 Peru (+51)"},{code:"(+58)",name:"🇻🇪 Venezuela (+58)"},{code:"(+593)",name:"🇪🇨 Equador (+593)"}
+{code:"(+244)",name:"🇦🇴 Angola (+244)",ex:"937881307"},
+{code:"(+55)",name:"🇧🇷 Brasil (+55)",ex:"11987654321"},
+{code:"(+351)",name:"🇵🇹 Portugal (+351)",ex:"912345678"},
+{code:"(+1)",name:"🇺🇸 EUA/Canadá (+1)",ex:"2025550123"},
+{code:"(+44)",name:"🇬🇧 Reino Unido (+44)",ex:"7911123456"},
+{code:"(+33)",name:"🇫🇷 França (+33)",ex:"612345678"},
+{code:"(+34)",name:"🇪🇸 Espanha (+34)",ex:"612345678"},
+{code:"(+39)",name:"🇮🇹 Itália (+39)",ex:"3123456789"},
+{code:"(+49)",name:"🇩🇪 Alemanha (+49)",ex:"15123456789"},
+{code:"(+31)",name:"🇳🇱 Holanda (+31)",ex:"612345678"},
+{code:"(+32)",name:"🇧🇪 Bélgica (+32)",ex:"470123456"},
+{code:"(+41)",name:"🇨🇭 Suíça (+41)",ex:"791234567"},
+{code:"(+43)",name:"🇦🇹 Áustria (+43)",ex:"6641234567"},
+{code:"(+45)",name:"🇩🇰 Dinamarca (+45)",ex:"20123456"},
+{code:"(+46)",name:"🇸🇪 Suécia (+46)",ex:"701234567"},
+{code:"(+47)",name:"🇳🇴 Noruega (+47)",ex:"41234567"},
+{code:"(+48)",name:"🇵🇱 Polónia (+48)",ex:"512345678"},
+{code:"(+30)",name:"🇬🇷 Grécia (+30)",ex:"6912345678"},
+{code:"(+27)",name:"🇿🇦 África do Sul (+27)",ex:"821234567"},
+{code:"(+258)",name:"🇲🇿 Moçambique (+258)",ex:"841234567"},
+{code:"(+238)",name:"🇨🇻 Cabo Verde (+238)",ex:"9912345"},
+{code:"(+239)",name:"🇸🇹 São Tomé (+239)",ex:"9912345"},
+{code:"(+240)",name:"🇬🇶 Guiné Eq. (+240)",ex:"222123456"},
+{code:"(+245)",name:"🇬🇼 Guiné-Bissau (+245)",ex:"955123456"},
+{code:"(+234)",name:"🇳🇬 Nigéria (+234)",ex:"8031234567"},
+{code:"(+254)",name:"🇰🇪 Quénia (+254)",ex:"712345678"},
+{code:"(+233)",name:"🇬🇭 Gana (+233)",ex:"241234567"},
+{code:"(+20)",name:"🇪🇬 Egito (+20)",ex:"1001234567"},
+{code:"(+212)",name:"🇲🇦 Marrocos (+212)",ex:"612345678"},
+{code:"(+216)",name:"🇹🇳 Tunísia (+216)",ex:"21234567"},
+{code:"(+213)",name:"🇩🇿 Argélia (+213)",ex:"551234567"},
+{code:"(+81)",name:"🇯🇵 Japão (+81)",ex:"9012345678"},
+{code:"(+82)",name:"🇰🇷 Coreia do Sul (+82)",ex:"1012345678"},
+{code:"(+86)",name:"🇨🇳 China (+86)",ex:"13123456789"},
+{code:"(+91)",name:"🇮🇳 Índia (+91)",ex:"9876543210"},
+{code:"(+61)",name:"🇦🇺 Austrália (+61)",ex:"412345678"},
+{code:"(+64)",name:"🇳🇿 Nova Zelândia (+64)",ex:"211234567"},
+{code:"(+65)",name:"🇸🇬 Singapura (+65)",ex:"81234567"},
+{code:"(+60)",name:"🇲🇾 Malásia (+60)",ex:"123456789"},
+{code:"(+66)",name:"🇹🇭 Tailândia (+66)",ex:"812345678"},
+{code:"(+62)",name:"🇮🇩 Indonésia (+62)",ex:"81234567890"},
+{code:"(+63)",name:"🇵🇭 Filipinas (+63)",ex:"9171234567"},
+{code:"(+971)",name:"🇦🇪 EAU (+971)",ex:"501234567"},
+{code:"(+966)",name:"🇸🇦 Arábia Saudita (+966)",ex:"501234567"},
+{code:"(+90)",name:"🇹🇷 Turquia (+90)",ex:"5321234567"},
+{code:"(+972)",name:"🇮🇱 Israel (+972)",ex:"501234567"},
+{code:"(+7)",name:"🇷🇺 Rússia (+7)",ex:"9123456789"},
+{code:"(+52)",name:"🇲🇽 México (+52)",ex:"5512345678"},
+{code:"(+54)",name:"🇦🇷 Argentina (+54)",ex:"91123456789"},
+{code:"(+56)",name:"🇨🇱 Chile (+56)",ex:"912345678"},
+{code:"(+57)",name:"🇨🇴 Colômbia (+57)",ex:"3001234567"},
+{code:"(+51)",name:"🇵🇪 Peru (+51)",ex:"912345678"},
+{code:"(+58)",name:"🇻🇪 Venezuela (+58)",ex:"4121234567"},
+{code:"(+593)",name:"🇪🇨 Equador (+593)",ex:"991234567"}
 ];
 
 const CURRENCIES = {'AOA':{name:'Kwanza Angolano',symbol:'Kz',rateToKz:1},'USD':{name:'Dólar Americano',symbol:'$',rateToKz:912},'EUR':{name:'Euro',symbol:'€',rateToKz:990},'BRL':{name:'Real Brasileiro',symbol:'R$',rateToKz:165},'GBP':{name:'Libra',symbol:'£',rateToKz:1150}};
@@ -882,7 +920,7 @@ const musicGenres = {
 "Afro House":["Afro House","Afro Tech","Afro Deep"]
 };
 
-/* ==================== TEXTOS PROFISSIONAIS COMPLETOS (INTACTOS) ==================== */
+/* ==================== TEXTOS PROFISSIONAIS COMPLETOS ==================== */
 const MANUAL_MAM = {
   sobre: `<h2>Sobre a MAM Distribuidora</h2>
     <p>A <strong>MAM Distribuidora</strong> é uma plataforma angolana de distribuição digital de música, fundada por <strong>Matias Arsénio Manuel</strong>, dedicada a artistas independentes, produtores, selos e gestores de catálogo que pretendam colocar o seu trabalho nas principais lojas digitais mundiais.</p>
@@ -897,11 +935,9 @@ const MANUAL_MAM = {
     <div class="highlight-box"><strong>Compromisso:</strong> 100% dos royalties das vendas e streams são atribuídos ao titular dos direitos. A MAM não retém percentagem sobre os ganhos.</div>
     <h3>Fundador</h3><p><strong>Matias Arsénio Manuel</strong> — empreendedor angolano na área da música e tecnologia, com visão de transformar Angola num hub de distribuição musical para toda a África Austral.</p>
     <p style="color:#888;font-size:.8rem;margin-top:20px;">MAM Distribuidora © 2025 — Todos os direitos reservados.</p>`,
-
   'sobre-nos': `<h2>Sobre Nós</h2>
     <p>A MAM Distribuidora nasceu da necessidade de oferecer aos artistas angolanos uma alternativa <strong>justa, transparente e tecnicamente profissional</strong> no acesso às plataformas digitais globais.</p>
-    <h3>A Nossa História</h3>
-    <p>Fundada por <strong>Matias Arsénio Manuel</strong>, a MAM começou como um projeto pessoal de apoio a artistas independentes que não conseguiam entrar nas distribuidoras internacionais, quer por barreiras linguísticas, quer pelos custos elevados ou pela complexidade burocrática.</p>
+    <h3>A Nossa História</h3><p>Fundada por <strong>Matias Arsénio Manuel</strong>, a MAM começou como um projeto pessoal de apoio a artistas independentes que não conseguiam entrar nas distribuidoras internacionais, quer por barreiras linguísticas, quer pelos custos elevados ou pela complexidade burocrática.</p>
     <p>Hoje, a MAM opera com o padrão internacional <strong>DDEX ERN 4.3</strong> — o mesmo utilizado pelas grandes gravadoras — e disponibiliza a artistas individuais a mesma qualidade técnica das majors.</p>
     <h3>Valores</h3><ul>
       <li><strong>Transparência total:</strong> o artista vê exatamente quanto recebe e porquê.</li>
@@ -909,10 +945,8 @@ const MANUAL_MAM = {
       <li><strong>Proximidade:</strong> suporte em português, com comunicação direta via WhatsApp e mensagens na plataforma.</li>
       <li><strong>Excelência técnica:</strong> validação de áudio, capas, metadados e códigos de catálogo.</li>
       <li><strong>Inovação:</strong> automatização dos processos de distribuição e relatórios.</li></ul>
-    <h3>Nossa Equipa</h3>
-    <p>Contamos com uma equipa multidisciplinar de produtores, engenheiros de som, especialistas em metadados e suporte ao artista, dedicada a garantir que cada lançamento chega ao mundo com a máxima qualidade.</p>
+    <h3>Nossa Equipa</h3><p>Contamos com uma equipa multidisciplinar de produtores, engenheiros de som, especialistas em metadados e suporte ao artista, dedicada a garantir que cada lançamento chega ao mundo com a máxima qualidade.</p>
     <div class="highlight-box">Somos angolanos, trabalhamos para o mundo. Cada música que distribuímos leva a assinatura da música angolana além-fronteiras.</div>`,
-
   privacidade: `<h2>Política de Privacidade</h2>
     <p>Última atualização: 2025. A MAM Distribuidora respeita a sua privacidade e cumpre a <strong>Lei n.º 22/11</strong> (Lei da Proteção de Dados Pessoais de Angola) e os princípios do Regulamento Geral sobre a Proteção de Dados (RGPD) da União Europeia, quando aplicável.</p>
     <h3>1. Responsável pelo Tratamento</h3><p>O responsável pelo tratamento dos dados pessoais é a <strong>MAM Distribuidora</strong>, com sede em Luanda, Angola, representada pelo seu fundador Matias Arsénio Manuel.</p>
@@ -939,7 +973,6 @@ const MANUAL_MAM = {
     <h3>7. Conservação</h3><p>Os dados são conservados enquanto a conta estiver ativa e, após o encerramento, pelo período legalmente exigido (até 10 anos para documentos fiscais, conforme legislação angolana).</p>
     <h3>8. Cookies</h3><p>Utilizamos cookies estritamente necessários para autenticação e funcionamento da plataforma, não recorrendo a cookies de tracking publicitário de terceiros.</p>
     <h3>9. Alterações</h3><p>Esta Política pode ser atualizada. Notificaremos os utilizadores sobre alterações materiais através do email registado ou da plataforma.</p>`,
-
   termos: `<h2>Termos de Serviço</h2>
     <p>Última atualização: 2025. Ao criar conta e utilizar a plataforma MAM Distribuidora, o utilizador aceita integralmente os presentes Termos de Serviço.</p>
     <h3>1. Objeto</h3><p>A MAM Distribuidora presta serviços de <strong>distribuição digital de fonogramas</strong> para plataformas de streaming e download, incluindo a geração de códigos ISRC/UPC, criação de pacotes DDEX ERN 4.3 e gestão de royalties.</p>
@@ -967,7 +1000,6 @@ const MANUAL_MAM = {
       <li>Problemas técnicos decorrentes de força maior.</li></ul>
     <h3>9. Modificações</h3><p>A MAM pode alterar estes Termos a qualquer momento. As alterações entram em vigor após publicação na plataforma, com notificação aos utilizadores.</p>
     <h3>10. Lei Aplicável e Foro</h3><p>Estes Termos regem-se pela <strong>legislação angolana</strong>. Para qualquer litígio, é competente o Tribunal Provincial de Luanda, com renúncia expressa a qualquer outro foro.</p>`,
-
   suporte: `<h2>Suporte ao Artista</h2>
     <p>A equipa de suporte da MAM Distribuidora está disponível para o ajudar em todas as etapas do processo de distribuição musical.</p>
     <h3>Canais de Atendimento</h3>
@@ -992,7 +1024,6 @@ let unirOficialId = null, atribuirContaUid = null, atribuirArtistId = null;
 let codigoPendente = { codigo: null, tipo: 'email', target: '', userCred: null, acao: null, userData: null };
 let ceoAcaoPendente = null;
 let mamIaData = { nome: 'MAM IA', foto: 'images/logo-mam.jpg', boasVindas: 'Olá! Sou a MAM IA, assistente virtual da MAM Distribuidora. Como posso ajudar?' };
-let confirmationResultPhone = null;
 let recaptchaVerifier = null;
 
 /* ==================== UTILITÁRIOS ==================== */
@@ -1013,7 +1044,28 @@ function isCEO(){ return currentUser && currentUser.email === 'mamfilhos29@gmail
 function isStaff(){ return isCEO() || (userData && ['admin','admin_adjunto','suporte','marketing','label'].includes(userData.role)); }
 function verifiedIcon(flag){ return flag ? '<span class="verified-badge" title="Conta Verificada"><i class="fas fa-check"></i></span>' : ''; }
 
-/* ==================== CÓDIGO 6 DÍGITOS + SMS REAL ==================== */
+/* ==================== NAVEGAÇÃO ==================== */
+function showSection(id, btn){
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const t = document.getElementById(id); if (t) t.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (id === 'home') loadHome();
+  else if (id === 'artistas') loadArtistas();
+  else if (id === 'minhas-musicas') loadMinhasMusicas();
+  else if (id === 'carteira') loadWallet();
+  else if (id === 'perfil') loadPerfil();
+  else if (id === 'mensagens') loadUserChat();
+  else if (id === 'lancar') gerarCodigosLancamento();
+  else if (id === 'admin') { const a = document.querySelector('.admin-tab-btn.active'); adminTab(a ? a.dataset.tab : 'releases', a); }
+}
+
+/* ==================== CARROSSEL ==================== */
+function goToSlide(n){ const s = document.querySelectorAll('#carousel .carousel-slide'), d = document.querySelectorAll('#carousel-dots span'); if (!s.length) return; s.forEach(x => x.classList.remove('active')); d.forEach(x => x.classList.remove('active')); carouselIndex = n % s.length; s[carouselIndex].classList.add('active'); d[carouselIndex].classList.add('active'); }
+function goToSlideIn(n){ const s = document.querySelectorAll('#carousel-in .carousel-slide'), d = document.querySelectorAll('#carousel-dots-in span'); if (!s.length) return; s.forEach(x => x.classList.remove('active')); d.forEach(x => x.classList.remove('active')); carouselIndexIn = n % s.length; s[carouselIndexIn].classList.add('active'); d[carouselIndexIn].classList.add('active'); }
+function startCarousel(){ if (carouselTimer) clearInterval(carouselTimer); carouselTimer = setInterval(() => { goToSlide(carouselIndex+1); goToSlideIn(carouselIndexIn+1); }, 5000); }
+
+/* ==================== CÓDIGO 6 DÍGITOS ==================== */
 function gerarCodigo6(){ return String(Math.floor(100000 + Math.random() * 900000)); }
 
 async function enviarCodigoEmail(destino, codigo, nome) {
@@ -1034,15 +1086,12 @@ async function enviarCodigoEmail(destino, codigo, nome) {
   }
 }
 
-async function enviarCodigoSMSFirebase(telefone, codigoLocal) {
-  // Usa Firebase Phone Auth real; se falhar, devolve false para fallback de email
+async function enviarCodigoSMSFirebase(telefone) {
   try {
     if (!recaptchaVerifier) {
       recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
     }
-    const confirmation = await auth.signInWithPhoneNumber(telefone, recaptchaVerifier);
-    confirmationResultPhone = confirmation;
-    // Nota: o Firebase gera o código e envia por SMS; guardamos referência para confirmar
+    await auth.signInWithPhoneNumber(telefone, recaptchaVerifier);
     return true;
   } catch(e) {
     console.warn('SMS Firebase falhou:', e);
@@ -1054,24 +1103,19 @@ async function iniciarConfirmacao6({ tipo, target, userCred, acao, userData: ud,
   const codigo = gerarCodigo6();
   codigoPendente = { codigo, tipo, target, userCred, acao, userData: ud, telefoneCompleto };
 
-  // Guardar código no Firestore para validação
   try {
-    await db.collection('codigos_confirmacao').add({
-      target, tipo, codigo, criadoEm: new Date(), usado: false
-    });
+    await db.collection('codigos_confirmacao').add({ target, tipo, codigo, criadoEm: new Date(), usado: false });
   } catch(e){ console.warn(e); }
 
-  // Fechar modais anteriores antes de abrir o de código
   closeModal('modal-login');
   closeModal('modal-registro');
 
   if (tipo === 'sms' && telefoneCompleto) {
-    const smsOk = await enviarCodigoSMSFirebase(telefoneCompleto, codigo);
+    const smsOk = await enviarCodigoSMSFirebase(telefoneCompleto);
     if (smsOk) {
       document.getElementById('codigo-titulo').innerText = 'Código de Confirmação (Telefone)';
       document.getElementById('codigo-info').innerHTML = `Foi enviado um código de confirmação ao <strong>telemóvel</strong>:<br><strong>${esc(telefoneCompleto)}</strong>.<br><br>Introduza os 6 dígitos abaixo.`;
     } else {
-      // Fallback: envia por email via EmailJS
       const emailDest = ud?.email || target;
       await enviarCodigoEmail(emailDest, codigo, nome);
       document.getElementById('codigo-titulo').innerText = 'Código de Confirmação (Email)';
@@ -1101,7 +1145,6 @@ async function validarCodigo6() {
 }
 
 async function reenviarCodigo6() {
-  const tipo = document.getElementById('codigo-tipo').value;
   const target = document.getElementById('codigo-target').value;
   const novo = gerarCodigo6();
   codigoPendente.codigo = novo;
@@ -1221,16 +1264,20 @@ async function setupUI(){
 async function handleLogout(){ await auth.signOut(); if (notifUnsubscribe) { notifUnsubscribe(); notifUnsubscribe = null; } if (chatUserUnsubscribe) { chatUserUnsubscribe(); chatUserUnsubscribe = null; } location.reload(); }
 function openStaffPanel(){ showSection('admin', null); }
 
-/* ==================== SELECTS ==================== */
+/* ==================== SELECTS E TELEFONE POR PAÍS ==================== */
 function carregarSelects(){
-  const phoneOpts = PHONE_CODES.map(c => `<option value="${c.code}">${c.name}</option>`).join('');
+  const phoneOpts = PHONE_CODES.map(c => `<option value="${c.code}" data-ex="${c.ex}">${c.name}</option>`).join('');
   ['reg-phone-code','login-phone-code','settings-phone-code'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = phoneOpts; });
+  // Ajustar exemplo ao código selecionado inicialmente
+  atualizarExemploTelefone('reg');
+  atualizarExemploTelefone('login');
+  atualizarExemploTelefone('settings');
   const countriesOpts = COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
   const sp = document.getElementById('settings-pais'); if (sp) sp.innerHTML = countriesOpts;
   const curOpts = Object.entries(CURRENCIES).map(([k,v]) => `<option value="${k}">${v.name}</option>`).join('');
   const cs = document.getElementById('currency-select'); if (cs) { cs.innerHTML = curOpts; cs.value = currentCurrency; }
   const genreOpts = Object.keys(musicGenres).map(g => `<option value="${g}">${g}</option>`).join('');
-  ['music-estilo','artist-style','edit-artist-style','edit-music-estilo','atrib-artista-estilo'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = '<option value="">-- Escolha --</option>' + genreOpts; });
+  ['music-estilo','artist-style','edit-artist-style','edit-music-estilo'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = '<option value="">-- Escolha --</option>' + genreOpts; });
   const ms = document.getElementById('music-estilo');
   if (ms) ms.addEventListener('change', () => { const subs = musicGenres[ms.value] || []; document.getElementById('music-sub-estilo').innerHTML = '<option value="">-- Escolha --</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join(''); });
   const ems = document.getElementById('edit-music-estilo');
@@ -1240,6 +1287,20 @@ function carregarSelects(){
     db.collection('artists').limit(200).get().then(snap => { const sel = document.getElementById('edit-music-artista'); if (!sel) return; sel.innerHTML = '<option value="">-- Escolha --</option>' + snap.docs.map(d => `<option value="${d.id}">${esc(d.data().nome)}</option>`).join(''); }).catch(()=>{});
   }
   updateWalletDisplay();
+}
+
+function atualizarExemploTelefone(prefixo){
+  const sel = document.getElementById(prefixo+'-phone-code');
+  const inp = document.getElementById(prefixo+'-telefone');
+  if (!sel || !inp) return;
+  const opt = sel.options[sel.selectedIndex];
+  const ex = opt ? (opt.getAttribute('data-ex') || '937881307') : '937881307';
+  const code = sel.value || '(+244)';
+  inp.placeholder = ex;
+  if (prefixo === 'reg') {
+    const ajuda = document.getElementById('reg-telefone-ajuda');
+    if (ajuda) ajuda.innerText = `País selecionado: ${opt ? opt.text : ''} — escreva apenas o número. Ex: ${code} ${ex}`;
+  }
 }
 
 function updateWalletDisplay(){
@@ -1254,7 +1315,7 @@ function updateWalletDisplay(){
   }
 }
 
-/* ==================== FEEDS & HOME ==================== */
+/* ==================== FEEDS / HOME / ARTISTAS / EQUIPA ==================== */
 function renderArtistFeedHTML(docId, a){
   return `<div class="artist-card-feed" onclick="abrirDetalheArtista('${docId}')"><img src="${esc(a.fotoUrl||'images/logo-mam.jpg')}"><h4>${esc(a.nome)} ${verifiedIcon(a.verificado)}</h4><p>${esc(a.estilo||'')}</p></div>`;
 }
@@ -1312,7 +1373,21 @@ async function loadPublicFeed(){
   } catch(e){}
 }
 
-/* ==================== ARTISTAS ==================== */
+async function renderTeam(){
+  const c = document.getElementById('team-container'); if (!c) return; let membros = [];
+  try {
+    const snap = await db.collection('users').where('inTeam','==',true).limit(50).get();
+    snap.forEach(d => { const u = d.data(); if (u.eliminado) return;
+      if (u.cargo || ['admin','admin_adjunto','suporte','marketing','label'].includes(u.role) || u.email === 'mamfilhos29@gmail.com')
+        membros.push({ nome: u.nome || 'Membro MAM', cargo: u.cargo || (u.role === 'admin' ? 'C.E.O / Fundador' : u.role), foto: u.fotoPerfil || 'images/logo-mam.jpg', email: u.email || '' });
+    });
+  } catch(e){ console.warn(e); }
+  if (!membros.some(m => m.email === 'mamfilhos29@gmail.com')) membros.unshift({ nome: 'Matias Arsénio Manuel', cargo: 'C.E.O / Fundador', foto: 'images/logo-mam.jpg', email: 'mamfilhos29@gmail.com' });
+  c.innerHTML = membros.map(m => `<div class="team-card" onclick="abrirDetalheEquipa('${esc(m.nome)}','${esc(m.cargo)}','${esc(m.foto)}','${esc(m.email)}')"><img src="${esc(m.foto)}" onerror="this.src='images/logo-mam.jpg'"><h4>${esc(m.nome)}</h4><span>${esc(m.cargo)}</span></div>`).join('');
+}
+function abrirDetalheEquipa(nome, cargo, foto, email){ document.getElementById('team-modal-img').src = foto; document.getElementById('team-modal-name').innerText = nome; document.getElementById('team-modal-role').innerText = cargo; document.getElementById('team-modal-email').innerText = email; openModal('modal-team-details'); }
+
+/* ==================== CRUD ARTISTAS / MÚSICAS / RESTO (mantido) ==================== */
 async function loadArtistas(){
   const c = document.getElementById('artistas-container'); if (!c) return; c.innerHTML = '<p style="color:var(--gray);">A carregar...</p>';
   try {
@@ -1366,7 +1441,7 @@ function eliminarArtista(id){
   });
 }
 
-/* ==================== SONORA STYLE ==================== */
+/* Detalhes Sonora */
 async function abrirDetalheArtista(id){
   try {
     const doc = await db.collection('artists').doc(id).get(); if (!doc.exists) return; const a = doc.data(); currentArtistModalId = id;
@@ -1433,10 +1508,9 @@ function initUpload(){
   const eapf = document.getElementById('edit-artist-photo-file'); if (eapf) eapf.onchange = e => { const f = e.target.files[0]; if (!f) return; pendingEditArtistPhotoFile = f; const r = new FileReader(); r.onload = ev => document.getElementById('edit-artist-photo-preview').src = ev.target.result; r.readAsDataURL(f); };
   const emc = document.getElementById('edit-music-capa-file'); if (emc) emc.onchange = e => { const f = e.target.files[0]; if (!f) return; pendingEditCoverFile = f; const r = new FileReader(); r.onload = ev => document.getElementById('edit-music-capa-preview').src = ev.target.result; r.readAsDataURL(f); };
   const sff = document.getElementById('settings-foto-file'); if (sff) sff.onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => document.getElementById('settings-foto-preview').src = ev.target.result; r.readAsDataURL(f); };
-  const miaF = document.getElementById('mam-ia-foto-file'); if (miaF) miaF.onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => document.getElementById('mam-ia-foto-preview').src = ev.target.result; r.readAsDataURL(f); };
 }
 
-/* ==================== ISRC / UPC ==================== */
+/* ==================== ISRC / UPC / DDEX ==================== */
 async function gerarCodigosLancamento(){ try { const isrc = await getNextISRC(); const upc = await getNextUPC(); const i = document.getElementById('music-isrc'); if (i) i.value = isrc; const u = document.getElementById('music-upc'); if (u) u.value = upc; } catch(e){ console.warn(e); } }
 async function getNextISRC(){ const ano = new Date().getFullYear().toString().slice(-2); try { const r = await db.runTransaction(async t => { const ref = db.collection('isrc_counter').doc('global'); const d = await t.get(ref); if (!d.exists) { t.set(ref, {counter:1}); return 1; } const n = (d.data().counter||0)+1; t.update(ref, {counter:n}); return n; }); return `AOMAM${ano}${String(r).padStart(5,'0')}`; } catch(e) { return `AOMAM${ano}${String(Date.now()).slice(-5)}`; } }
 function calcUPC(c){ let s = 0; for (let i=0;i<11;i++){ const d = parseInt(c[i]); s += (i%2===0)?d*3:d; } return c + ((10-(s%10))%10); }
@@ -1459,10 +1533,8 @@ async function salvarMamIA(){ if (!isCEO()) { showAlert('Apenas o C.E.O pode edi
 function openMamIaChat(){ openModal('modal-chat-ia'); const box = document.getElementById('chat-ia-box'); box.innerHTML = `<div class="chat-msg admin"><div class="who">${esc(mamIaData.nome)}</div>${esc(mamIaData.boasVindas)}</div>`; }
 function responderMamIA(pergunta){
   const p = pergunta.toLowerCase();
-  const temaMam = ['mam', 'distribuidora', 'distribuição', 'música', 'musica', 'royalt', 'isrc', 'upc', 'ddex', 'lançamento', 'lancamento', 'artista', 'plano', 'free', 'básico', 'basico', 'premium', 'label', 'saque', 'carteira', 'pagamento', 'privacidade', 'termos', 'suporte', 'sobre', 'conta', 'regist', 'email', 'manual', 'instru', 'stream', 'download', 'capa', 'wav', 'erro', 'como'];
+  const temaMam = ['mam','distribuidora','distribuição','música','musica','royalt','isrc','upc','ddex','lançamento','lancamento','artista','plano','free','básico','basico','premium','label','saque','carteira','pagamento','privacidade','termos','suporte','sobre','conta','regist','email','manual','instru','stream','download','capa','wav','erro','como'];
   if (!temaMam.some(k => p.includes(k))) return 'Não posso te ajudar nesta questão.';
-  if (p.includes('royalt')) return '100% dos royalties líquidos são atribuídos ao titular dos direitos. O saque mínimo é de 10.000 Kz.';
-  if (p.includes('isrc') || p.includes('upc')) return 'O ISRC e o UPC são gerados automaticamente pela MAM no formulário de lançamento.';
   if (p.includes('privacidade')) return MANUAL_MAM.privacidade.replace(/<[^>]*>/g,' ');
   if (p.includes('termo')) return MANUAL_MAM.termos.replace(/<[^>]*>/g,' ');
   if (p.includes('suporte')) return MANUAL_MAM.suporte.replace(/<[^>]*>/g,' ');
@@ -1472,7 +1544,7 @@ function responderMamIA(pergunta){
 }
 function enviarPerguntaIA(){ const input = document.getElementById('chat-ia-input'); const txt = input.value.trim(); if (!txt) return; const box = document.getElementById('chat-ia-box'); box.innerHTML += `<div class="chat-msg user"><div class="who">Você</div>${esc(txt)}</div>`; const resp = responderMamIA(txt); setTimeout(() => { box.innerHTML += `<div class="chat-msg admin"><div class="who">${esc(mamIaData.nome)}</div>${esc(resp)}</div>`; box.scrollTop = box.scrollHeight; }, 300); input.value = ''; box.scrollTop = box.scrollHeight; }
 
-/* ==================== LANÇAMENTO ==================== */
+/* ==================== LANÇAMENTO / MÚSICAS / CARTEIRA / PERFIL / MENSAGENS / ADMIN ==================== */
 async function enviarLancamento(){
   if (window.isReleasing) return; window.isReleasing = true;
   const btn = document.getElementById('btnEnviarLancamento'); if (btn) btn.innerText = 'A enviar...';
@@ -1493,37 +1565,27 @@ async function enviarLancamento(){
     document.getElementById('music-titulo').value = ''; document.getElementById('music-audio-url').value = ''; document.getElementById('capa-preview').style.display = 'none'; document.getElementById('audio-upload-progress').classList.remove('active'); document.getElementById('tiktok-preview').classList.remove('active'); pendingCoverFile = null; pendingAudioFile = null; gerarCodigosLancamento();
   } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); window.isReleasing = false; if(btn) btn.innerText='Enviar para Distribuição'; }
 }
-
-/* ==================== MINHAS MÚSICAS ==================== */
 async function loadMinhasMusicas(){
   const c = document.getElementById('minhas-musicas-container'); if (!c) return; c.innerHTML = '<p style="color:var(--gray);">A carregar...</p>';
-  try {
-    const snap = await db.collection('musics').where('userId','==',currentUser.uid).get();
-    if (snap.empty) { c.innerHTML = '<p style="color:var(--gray);">Ainda não lançou músicas.</p>'; return; }
+  try { const snap = await db.collection('musics').where('userId','==',currentUser.uid).get(); if (snap.empty) { c.innerHTML = '<p style="color:var(--gray);">Ainda não lançou músicas.</p>'; return; }
     c.innerHTML = snap.docs.map(d => { const m = d.data(); const statusClass = m.status === 'aprovada' ? 'status-active' : (m.status === 'rejeitada' ? 'status-suspended' : 'status-pending');
       return `<div class="card" style="border-left:3px solid var(--gold);"><div style="display:flex;gap:15px;align-items:center;"><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}" onclick="abrirDetalheMusica('${d.id}')" style="width:80px;height:80px;border-radius:8px;border:2px solid var(--gold);object-fit:cover;cursor:pointer;"><div style="flex:1;"><h4 style="color:var(--gold);">${esc(m.titulo)}</h4><p style="color:var(--gray);font-size:.85rem;">${esc(m.artistaNome)}</p><span class="status-pill ${statusClass}">${esc(m.status)}</span><div class="stats-inline" style="justify-content:flex-start;margin-top:8px;"><span><i class="fas fa-chart-line"></i> ${m.streams||0}</span><span><i class="fas fa-download"></i> ${m.downloads||0}</span><span><i class="fas fa-headphones"></i> ${m.ouvintes||0}</span></div></div><div class="list-actions"><button class="btn btn-small btn-sec" onclick="abrirDetalheMusica('${d.id}')"><i class="fas fa-eye"></i></button><button class="btn btn-small btn-sec" onclick="editarMusica('${d.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small btn-danger" onclick="eliminarMusica('${d.id}')"><i class="fas fa-trash"></i></button></div></div></div>`; }).join('');
   } catch(e){ c.innerHTML = '<p style="color:var(--danger);">Erro ao carregar.</p>'; }
 }
 async function editarMusica(id){
-  try {
-    const doc = await db.collection('musics').doc(id).get(); if (!doc.exists) return; const m = doc.data(); currentEditingMusicId = id;
+  try { const doc = await db.collection('musics').doc(id).get(); if (!doc.exists) return; const m = doc.data(); currentEditingMusicId = id;
     document.getElementById('edit-music-id').value = id; document.getElementById('edit-music-titulo').value = m.titulo || '';
-    document.getElementById('edit-music-estilo').value = m.estilo || '';
-    document.getElementById('edit-music-sub-estilo').innerHTML = '<option value="">-- Escolha --</option>' + (musicGenres[m.estilo]||[]).map(s => `<option value="${s}">${s}</option>`).join('');
-    document.getElementById('edit-music-sub-estilo').value = m.subEstilo || '';
-    document.getElementById('edit-music-isrc').value = m.isrc || ''; document.getElementById('edit-music-upc').value = m.upc || '';
-    document.getElementById('edit-music-compositores').value = m.compositores || ''; document.getElementById('edit-music-produtor').value = m.produtor || '';
-    document.getElementById('edit-music-colaboradores').value = m.colaboradores || ''; document.getElementById('edit-music-explicit').value = m.explicit ? 'Sim' : 'Não';
-    document.getElementById('edit-music-pline').value = m.pline || ''; document.getElementById('edit-music-cline').value = m.cline || '';
-    document.getElementById('edit-music-capa-preview').src = m.capaUrl || 'images/logo-mam.jpg';
+    document.getElementById('edit-music-estilo').value = m.estilo || ''; document.getElementById('edit-music-sub-estilo').innerHTML = '<option value="">-- Escolha --</option>' + (musicGenres[m.estilo]||[]).map(s => `<option value="${s}">${s}</option>`).join('');
+    document.getElementById('edit-music-sub-estilo').value = m.subEstilo || ''; document.getElementById('edit-music-isrc').value = m.isrc || ''; document.getElementById('edit-music-upc').value = m.upc || '';
+    document.getElementById('edit-music-compositores').value = m.compositores || ''; document.getElementById('edit-music-produtor').value = m.produtor || ''; document.getElementById('edit-music-colaboradores').value = m.colaboradores || ''; document.getElementById('edit-music-explicit').value = m.explicit ? 'Sim' : 'Não';
+    document.getElementById('edit-music-pline').value = m.pline || ''; document.getElementById('edit-music-cline').value = m.cline || ''; document.getElementById('edit-music-capa-preview').src = m.capaUrl || 'images/logo-mam.jpg';
     const selArt = document.getElementById('edit-music-artista'); if (selArt) { const artSnap = await db.collection('artists').limit(200).get(); selArt.innerHTML = '<option value="">-- Escolha --</option>' + artSnap.docs.map(dd => `<option value="${dd.id}">${esc(dd.data().nome)}</option>`).join(''); if (m.artistaId) selArt.value = m.artistaId; }
     pendingEditCoverFile = null; openModal('editMusicModal');
   } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
 async function salvarEdicaoMusica(){
   const id = document.getElementById('edit-music-id').value; if (!id) return; showLoading(true);
-  try {
-    const selArt = document.getElementById('edit-music-artista'); const artistaId = selArt ? selArt.value : null; let artistaNome = null;
+  try { const selArt = document.getElementById('edit-music-artista'); const artistaId = selArt ? selArt.value : null; let artistaNome = null;
     if (artistaId) { const ad = await db.collection('artists').doc(artistaId).get(); if (ad.exists) artistaNome = ad.data().nome; }
     const upd = { titulo: document.getElementById('edit-music-titulo').value, isrc: document.getElementById('edit-music-isrc').value, upc: document.getElementById('edit-music-upc').value, estilo: document.getElementById('edit-music-estilo').value, subEstilo: document.getElementById('edit-music-sub-estilo').value, compositores: document.getElementById('edit-music-compositores').value, produtor: document.getElementById('edit-music-produtor').value, colaboradores: document.getElementById('edit-music-colaboradores').value, explicit: document.getElementById('edit-music-explicit').value === 'Sim', pline: document.getElementById('edit-music-pline').value, cline: document.getElementById('edit-music-cline').value, updatedAt: new Date() };
     if (artistaId) { upd.artistaId = artistaId; if (artistaNome) upd.artistaNome = artistaNome; }
@@ -1534,52 +1596,21 @@ async function salvarEdicaoMusica(){
 }
 function eliminarMusica(id){ confirmAction('Eliminar esta música?', async r => { if (!r) return; try { await db.collection('musics').doc(id).delete(); loadMinhasMusicas(); showAlert('✅ Eliminada.'); } catch(e){ showAlert(traduzirErroFirebase(e)); } }); }
 
-/* ==================== CARTEIRA ==================== */
-async function loadWallet(){
-  if (!userData) return;
-  document.getElementById('carteira-saldo').innerText = formatMoney(userData.saldo||0);
-  document.getElementById('carteira-ganhos-mes').innerText = formatMoney(userData.ganhosMes||0);
-  document.getElementById('carteira-ganhos-total').innerText = formatMoney(userData.ganhosTotal||0);
+async function loadWallet(){ if (!userData) return; document.getElementById('carteira-saldo').innerText = formatMoney(userData.saldo||0); document.getElementById('carteira-ganhos-mes').innerText = formatMoney(userData.ganhosMes||0); document.getElementById('carteira-ganhos-total').innerText = formatMoney(userData.ganhosTotal||0);
   try { const snap = await db.collection('withdrawals').where('userId','==',currentUser.uid).orderBy('createdAt','desc').limit(20).get().catch(()=>null); const c = document.getElementById('historico-saques'); if (snap && !snap.empty) { c.innerHTML = snap.docs.map(d => { const w = d.data(); const st = w.status === 'aprovado' ? 'status-active' : (w.status === 'rejeitado' ? 'status-suspended' : 'status-pending'); return `<div class="list-item"><div class="list-info"><h4>${fmtKz(w.valor)}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(w.metodo)} • ${toDateStr(w.createdAt)}</p></div><span class="status-pill ${st}">${esc(w.status)}</span></div>`; }).join(''); } else c.innerHTML = '<p style="color:var(--gray);">Sem histórico de saques.</p>'; } catch(e){}
 }
 function openSaqueModal(){ document.getElementById('saque-valor').value = ''; document.getElementById('saque-nome').value = userData.nome || ''; document.getElementById('saque-metodo').value = ''; document.getElementById('saque-conta').value = ''; openModal('saqueModal'); }
-async function solicitarSaque(){
-  const valor = parseFloat(document.getElementById('saque-valor').value); const nome = document.getElementById('saque-nome').value.trim(); const metodo = document.getElementById('saque-metodo').value; const conta = document.getElementById('saque-conta').value.trim();
-  if (!valor || valor < 10000) { showAlert('Saque mínimo: 10.000 Kz.'); return; } if (valor > (userData.saldo||0)) { showAlert('Saldo insuficiente.'); return; } if (!nome || !metodo || !conta) { showAlert('Preencha todos os campos.'); return; }
-  showLoading(true);
-  try { await db.collection('withdrawals').add({ userId: currentUser.uid, userEmail: currentUser.email, valor, nome, metodo, conta, status: 'pendente', createdAt: new Date() }); await enviarNotificacao(currentUser.uid, '💸 Saque solicitado', `Pedido de ${fmtKz(valor)} registado.`); await notificarAdmins('Pedido de Saque', `${currentUser.email} solicitou ${fmtKz(valor)}.`); closeModal('saqueModal'); showAlert('✅ Pedido enviado.'); loadWallet(); } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); }
-}
+async function solicitarSaque(){ const valor = parseFloat(document.getElementById('saque-valor').value); const nome = document.getElementById('saque-nome').value.trim(); const metodo = document.getElementById('saque-metodo').value; const conta = document.getElementById('saque-conta').value.trim(); if (!valor || valor < 10000) { showAlert('Saque mínimo: 10.000 Kz.'); return; } if (valor > (userData.saldo||0)) { showAlert('Saldo insuficiente.'); return; } if (!nome || !metodo || !conta) { showAlert('Preencha todos os campos.'); return; } showLoading(true); try { await db.collection('withdrawals').add({ userId: currentUser.uid, userEmail: currentUser.email, valor, nome, metodo, conta, status: 'pendente', createdAt: new Date() }); await enviarNotificacao(currentUser.uid, '💸 Saque solicitado', `Pedido de ${fmtKz(valor)} registado.`); await notificarAdmins('Pedido de Saque', `${currentUser.email} solicitou ${fmtKz(valor)}.`); closeModal('saqueModal'); showAlert('✅ Pedido enviado.'); loadWallet(); } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); } }
 
-/* ==================== PERFIL ==================== */
-async function loadPerfil(){
-  if (!userData) return;
-  document.getElementById('perfil-foto').src = userData.fotoPerfil || 'images/logo-mam.jpg';
-  document.getElementById('perfil-nome-exibicao').innerHTML = esc(userData.nome || '—') + verifiedIcon(userData.verificado);
-  document.getElementById('perfil-email-exibicao').innerText = userData.email || '—';
-  document.getElementById('perfil-pais-exibicao').innerText = userData.pais || '—';
-  document.getElementById('perfil-data-nascimento-exibicao').innerText = userData.dataNascimento || '—';
-  document.getElementById('perfil-telefone-exibicao').innerText = userData.telefone || '—';
-  document.getElementById('perfil-plano-exibicao').innerText = 'Plano: ' + (userData.plano||'free').toUpperCase() + (userData.cargo ? ' | Cargo: ' + userData.cargo : '');
+async function loadPerfil(){ if (!userData) return; document.getElementById('perfil-foto').src = userData.fotoPerfil || 'images/logo-mam.jpg'; document.getElementById('perfil-nome-exibicao').innerHTML = esc(userData.nome || '—') + verifiedIcon(userData.verificado); document.getElementById('perfil-email-exibicao').innerText = userData.email || '—'; document.getElementById('perfil-pais-exibicao').innerText = userData.pais || '—'; document.getElementById('perfil-data-nascimento-exibicao').innerText = userData.dataNascimento || '—'; document.getElementById('perfil-telefone-exibicao').innerText = userData.telefone || '—'; document.getElementById('perfil-plano-exibicao').innerText = 'Plano: ' + (userData.plano||'free').toUpperCase() + (userData.cargo ? ' | Cargo: ' + userData.cargo : '');
   try { const snap = await db.collection('musics').where('userId','==',currentUser.uid).get(); const c = document.getElementById('perfil-lancamentos'); if (snap.empty) { c.innerHTML = '<p style="color:var(--gray);">Sem lançamentos.</p>'; return; } c.innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="card" onclick="abrirDetalheMusica('${d.id}')" style="cursor:pointer;"><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}" style="width:80px;height:80px;border-radius:8px;border:2px solid var(--gold);"><h4 style="color:var(--gold);margin-top:8px;">${esc(m.titulo)}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(m.status)}</p></div>`; }).join(''); } catch(e){}
 }
-async function carregarDefinicoes(){
-  if (!userData) return;
-  document.getElementById('settings-nome').value = userData.nome || '';
-  document.getElementById('settings-data-nascimento').value = userData.dataNascimento || '';
-  document.getElementById('settings-telefone').value = userData.telefoneNumero || '';
-  document.getElementById('settings-foto-preview').src = userData.fotoPerfil || 'images/logo-mam.jpg';
-  const pcs = document.getElementById('settings-phone-code'); if (pcs && userData.telefoneCodigo) pcs.value = userData.telefoneCodigo;
-  const sp = document.getElementById('settings-pais'); if (sp && userData.pais) sp.value = userData.pais;
-  const si = document.getElementById('settings-idioma'); if (si) si.value = currentLang;
-}
-async function salvarConfiguracoesPerfil(){
-  showLoading(true);
-  try { const upd = { nome: document.getElementById('settings-nome').value, dataNascimento: document.getElementById('settings-data-nascimento').value, telefoneCodigo: document.getElementById('settings-phone-code').value, telefoneNumero: document.getElementById('settings-telefone').value, pais: document.getElementById('settings-pais').value, updatedAt: new Date() }; upd.telefone = upd.telefoneCodigo + ' ' + upd.telefoneNumero; const ff = document.getElementById('settings-foto-file'); if (ff && ff.files[0]) upd.fotoPerfil = await uploadToCloudinary(ff.files[0], 'image'); if (isCEO()) { upd.inTeam = true; upd.role = 'admin'; upd.cargo = 'C.E.O / Fundador'; upd.verificado = true; } await db.collection('users').doc(currentUser.uid).update(upd); userData = { ...userData, ...upd }; closeModal('modal-settings'); showAlert('✅ Guardado!'); loadPerfil(); renderTeam(); } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); }
-}
+async function carregarDefinicoes(){ if (!userData) return; document.getElementById('settings-nome').value = userData.nome || ''; document.getElementById('settings-data-nascimento').value = userData.dataNascimento || ''; document.getElementById('settings-telefone').value = userData.telefoneNumero || ''; document.getElementById('settings-foto-preview').src = userData.fotoPerfil || 'images/logo-mam.jpg'; const pcs = document.getElementById('settings-phone-code'); if (pcs && userData.telefoneCodigo) pcs.value = userData.telefoneCodigo; const sp = document.getElementById('settings-pais'); if (sp && userData.pais) sp.value = userData.pais; atualizarExemploTelefone('settings'); }
+async function salvarConfiguracoesPerfil(){ showLoading(true); try { const upd = { nome: document.getElementById('settings-nome').value, dataNascimento: document.getElementById('settings-data-nascimento').value, telefoneCodigo: document.getElementById('settings-phone-code').value, telefoneNumero: document.getElementById('settings-telefone').value, pais: document.getElementById('settings-pais').value, updatedAt: new Date() }; upd.telefone = upd.telefoneCodigo + ' ' + upd.telefoneNumero; const ff = document.getElementById('settings-foto-file'); if (ff && ff.files[0]) upd.fotoPerfil = await uploadToCloudinary(ff.files[0], 'image'); if (isCEO()) { upd.inTeam = true; upd.role = 'admin'; upd.cargo = 'C.E.O / Fundador'; upd.verificado = true; } await db.collection('users').doc(currentUser.uid).update(upd); userData = { ...userData, ...upd }; closeModal('modal-settings'); showAlert('✅ Guardado!'); loadPerfil(); renderTeam(); } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); } }
 async function alterarSenha(){ const atual = document.getElementById('settings-senha-atual').value; const nova = document.getElementById('settings-senha-nova').value; const conf = document.getElementById('settings-senha-confirm').value; if (!atual || !nova || !conf) { showAlert('Preencha tudo.'); return; } if (nova !== conf) { showAlert('Não coincidem.'); return; } if (nova.length < 6) { showAlert('Mínimo 6 caracteres.'); return; } try { const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, atual); await currentUser.reauthenticateWithCredential(cred); await currentUser.updatePassword(nova); showAlert('✅ Senha alterada.'); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
-function confirmarEliminarConta(){ if (isCEO()) { showAlert('A eliminação da conta C.E.O exige verificação de identidade na Administração.'); return; } confirmAction('Eliminar conta permanentemente?', async r => { if (!r) return; try { await db.collection('users').doc(currentUser.uid).delete(); await currentUser.delete(); location.reload(); } catch(e){ showAlert(traduzirErroFirebase(e)); } }); }
+function confirmarEliminarConta(){ if (isCEO()) { showAlert('A eliminação da conta C.E.O exige verificação de identidade.'); return; } confirmAction('Eliminar conta permanentemente?', async r => { if (!r) return; try { await db.collection('users').doc(currentUser.uid).delete(); await currentUser.delete(); location.reload(); } catch(e){ showAlert(traduzirErroFirebase(e)); } }); }
 
-/* ==================== MENSAGENS ==================== */
+/* ==================== MENSAGENS ADM (CHAT PRIVADO ISOLADO) ==================== */
 async function loadUserChat(){
   if (!currentUser) return;
   const title = document.getElementById('msg-section-title'); const box = document.getElementById('chat-user-box');
@@ -1597,24 +1628,14 @@ async function loadUserChat(){
   if (chatUserUnsubscribe) chatUserUnsubscribe();
   chatUserUnsubscribe = db.collection('messages').where('userId','==',currentUser.uid).orderBy('createdAt','asc').onSnapshot(snap => {
     if (snap.empty) { box.innerHTML = '<p style="color:var(--gray);text-align:center;">Sem mensagens. Envie a primeira!</p>'; return; }
-    box.innerHTML = snap.docs.map(d => {
-      const m = d.data(); const cls = m.from === 'admin' ? 'admin' : 'user';
-      const who = m.from === 'admin' ? 'MAM Distribuidora' : (m.userName || userData.nome || 'Você');
-      const manualLink = m.manualAnexo ? `<br><a href="#" style="color:var(--gold);text-decoration:underline;" onclick="gerarManualPDF();return false;"><i class="fas fa-file-pdf"></i> Abrir Manual de Instruções MAM Distribuidora (PDF)</a>` : '';
-      return `<div class="chat-msg ${cls}"><div class="who">${esc(who)}</div>${esc(m.texto)}${manualLink}</div>`;
-    }).join('');
+    box.innerHTML = snap.docs.map(d => { const m = d.data(); const cls = m.from === 'admin' ? 'admin' : 'user'; const who = m.from === 'admin' ? 'MAM Distribuidora' : (m.userName || userData.nome || 'Você'); const manualLink = m.manualAnexo ? `<br><a href="#" style="color:var(--gold);text-decoration:underline;" onclick="gerarManualPDF();return false;"><i class="fas fa-file-pdf"></i> Abrir Manual de Instruções MAM Distribuidora (PDF)</a>` : ''; return `<div class="chat-msg ${cls}"><div class="who">${esc(who)}</div>${esc(m.texto)}${manualLink}</div>`; }).join('');
     box.scrollTop = box.scrollHeight;
   }, err => { box.innerHTML = '<p style="color:var(--danger);">Erro ao carregar mensagens.</p>'; });
 }
-async function enviarMensagemUser(){
-  if (isStaff()) { showAlert('Como ADM, responda na Caixa de Entrada Geral.'); return; }
-  const input = document.getElementById('chat-user-input'); const txt = input.value.trim(); if (!txt) return;
-  try { await db.collection('messages').add({ userId: currentUser.uid, userName: userData.nome || currentUser.email, userEmail: currentUser.email, from: 'user', texto: txt, createdAt: new Date(), lida: false }); input.value = ''; await notificarAdmins('📩 Nova mensagem de utilizador', `${userData.nome}: ${txt.slice(0,80)}`); } catch(e){ showAlert(traduzirErroFirebase(e)); }
-}
+async function enviarMensagemUser(){ if (isStaff()) { showAlert('Como ADM, responda na Caixa de Entrada Geral.'); return; } const input = document.getElementById('chat-user-input'); const txt = input.value.trim(); if (!txt) return; try { await db.collection('messages').add({ userId: currentUser.uid, userName: userData.nome || currentUser.email, userEmail: currentUser.email, from: 'user', texto: txt, createdAt: new Date(), lida: false }); input.value = ''; await notificarAdmins('📩 Nova mensagem de utilizador', `${userData.nome}: ${txt.slice(0,80)}`); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 async function renderAdminInboxInMessages(){
   const listEl = document.getElementById('admin-inbox-list'); if (!listEl) return; listEl.innerHTML = '<p style="color:var(--gray);">A carregar conversas...</p>';
-  try {
-    const snap = await db.collection('messages').orderBy('createdAt','desc').limit(150).get(); const grouped = {};
+  try { const snap = await db.collection('messages').orderBy('createdAt','desc').limit(150).get(); const grouped = {};
     snap.forEach(d => { const m = d.data(); if (!m.userId) return; if (!grouped[m.userId]) grouped[m.userId] = { nome: m.userName || 'Utilizador', email: m.userEmail || '', last: m }; });
     const entries = Object.entries(grouped);
     if (!entries.length) { listEl.innerHTML = '<p style="color:var(--gray);">Sem mensagens de utilizadores.</p>'; return; }
@@ -1634,17 +1655,10 @@ async function abrirChatAdminInline(uid, nome){
     box.scrollTop = box.scrollHeight;
   });
 }
-function fecharChatAdminInline(){
-  if (chatAdminUnsubscribe) { chatAdminUnsubscribe(); chatAdminUnsubscribe = null; }
-  document.getElementById('admin-inbox-chat').style.display = 'none';
-  document.getElementById('admin-inbox-list').style.display = 'flex';
-}
-async function enviarRespostaAdmin(){
-  const uid = document.getElementById('mensagem-user-id').value; const txt = document.getElementById('mensagem-texto').value.trim(); if (!uid || !txt) return;
-  try { await db.collection('messages').add({ userId: uid, from: 'admin', adminName: userData?.nome || 'MAM Distribuidora', texto: txt, createdAt: new Date(), lida: false }); await enviarNotificacao(uid, '📩 Nova mensagem da MAM Distribuidora', txt.slice(0,80)); document.getElementById('mensagem-texto').value = ''; } catch(e){ showAlert(traduzirErroFirebase(e)); }
-}
+function fecharChatAdminInline(){ if (chatAdminUnsubscribe) { chatAdminUnsubscribe(); chatAdminUnsubscribe = null; } document.getElementById('admin-inbox-chat').style.display = 'none'; document.getElementById('admin-inbox-list').style.display = 'flex'; }
+async function enviarRespostaAdmin(){ const uid = document.getElementById('mensagem-user-id').value; const txt = document.getElementById('mensagem-texto').value.trim(); if (!uid || !txt) return; try { await db.collection('messages').add({ userId: uid, from: 'admin', adminName: userData?.nome || 'MAM Distribuidora', texto: txt, createdAt: new Date(), lida: false }); await enviarNotificacao(uid, '📩 Nova mensagem da MAM Distribuidora', txt.slice(0,80)); document.getElementById('mensagem-texto').value = ''; } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 
-/* ==================== ADMIN ==================== */
+/* ==================== ADMIN (mantido) ==================== */
 async function adminTab(tab, btn){
   document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active');
   const c = document.getElementById('admin-content'); c.innerHTML = '<p style="color:var(--gray);">A carregar...</p>';
@@ -1673,7 +1687,6 @@ async function adminTab(tab, btn){
   } catch(e){ c.innerHTML = '<p style="color:var(--danger);">Erro: ' + esc(traduzirErroFirebase(e)) + '</p>'; }
 }
 
-/* ==================== AÇÕES ADMIN ==================== */
 async function toggleVerificarUser(uid, atual){ try { await db.collection('users').doc(uid).update({verificado: !atual}); showAlert('✅ Verificação atualizada.'); adminTab('users',document.querySelector('.admin-tab-btn.active')); renderTeam(); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 async function toggleVerificarArtista(id, atual){ try { await db.collection('artists').doc(id).update({verificado: !atual}); showAlert('✅ Verificação atualizada.'); adminTab('artists',document.querySelector('.admin-tab-btn.active')); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 async function toggleOficialArtista(id, atual){ try { await db.collection('artists').doc(id).update({oficial: !atual}); showAlert(atual ? '✅ Removido como oficial.' : '✅ Marcado como oficial.'); adminTab('artists',document.querySelector('.admin-tab-btn.active')); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
@@ -1724,7 +1737,6 @@ function gerarManualPDF(){
   } catch(e){ showAlert('Erro ao gerar PDF.'); }
 }
 
-/* ==================== PLANOS / PESQUISA / RODAPÉ / EQUIPA ==================== */
 function selectPlan(plano){ selectedPlan = plano; const precos = {free:0, basico:10000, premium:50000}; document.getElementById('plan-details').innerHTML = `<p><strong>Plano:</strong> ${plano.toUpperCase()}</p><p><strong>Preço:</strong> ${fmtKz(precos[plano])}</p>`; selectedPaymentMethod = null; document.getElementById('pay-with-wallet-btn').style.display = 'none'; document.getElementById('bank-info').style.display = 'none'; openModal('planPurchaseModal'); }
 function selectPaymentMethod(m){ selectedPaymentMethod = m; document.querySelectorAll('.payment-method').forEach(e => e.classList.remove('selected')); document.querySelectorAll('.payment-method').forEach(e => { if (e.getAttribute('onclick').includes(m)) e.classList.add('selected'); }); document.getElementById('pay-with-wallet-btn').style.display = m === 'wallet' ? 'block' : 'none'; document.getElementById('bank-info').style.display = m === 'transfer' ? 'block' : 'none'; }
 async function payWithWallet(){ const precos = {free:0, basico:10000, premium:50000}; const preco = precos[selectedPlan] || 0; if ((userData.saldo||0) < preco) { showAlert('Saldo insuficiente.'); return; } showLoading(true); try { await db.collection('users').doc(currentUser.uid).update({plano: selectedPlan, saldo: firebase.firestore.FieldValue.increment(-preco)}); userData.plano = selectedPlan; userData.saldo -= preco; closeModal('planPurchaseModal'); showAlert('✅ Plano ativado!'); } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); } }
@@ -1741,17 +1753,12 @@ function showFooterContent(key){
   document.getElementById('genericModalTitle').innerText = key === 'sobre-nos' ? 'Sobre Nós' : (key.charAt(0).toUpperCase()+key.slice(1));
   document.getElementById('genericModalBody').innerHTML = contents[key] || ''; openModal('genericModal');
 }
-async function renderTeam(){
-  const c = document.getElementById('team-container'); if (!c) return; let membros = [];
-  try { const snap = await db.collection('users').where('inTeam','==',true).limit(50).get(); snap.forEach(d => { const u = d.data(); if (u.eliminado) return; if (u.cargo || ['admin','admin_adjunto','suporte','marketing','label'].includes(u.role) || u.email === 'mamfilhos29@gmail.com') membros.push({ nome: u.nome || 'Membro MAM', cargo: u.cargo || (u.role === 'admin' ? 'C.E.O / Fundador' : u.role), foto: u.fotoPerfil || 'images/logo-mam.jpg', email: u.email || '' }); }); } catch(e){ console.warn(e); }
-  if (!membros.some(m => m.email === 'mamfilhos29@gmail.com')) membros.unshift({ nome: 'Matias Arsénio Manuel', cargo: 'C.E.O / Fundador', foto: 'images/logo-mam.jpg', email: 'mamfilhos29@gmail.com' });
-  c.innerHTML = membros.map(m => `<div class="team-card" onclick="abrirDetalheEquipa('${esc(m.nome)}','${esc(m.cargo)}','${esc(m.foto)}','${esc(m.email)}')"><img src="${esc(m.foto)}" onerror="this.src='images/logo-mam.jpg'"><h4>${esc(m.nome)}</h4><span>${esc(m.cargo)}</span></div>`).join('');
-}
-function abrirDetalheEquipa(nome, cargo, foto, email){ document.getElementById('team-modal-img').src = foto; document.getElementById('team-modal-name').innerText = nome; document.getElementById('team-modal-role').innerText = cargo; document.getElementById('team-modal-email').innerText = email; openModal('modal-team-details'); }
 
 /* ==================== INIT ==================== */
 startCarousel();
+carregarSelects();
 renderTeam();
+loadPublicFeed();
 
 auth.onAuthStateChanged(async user => {
   if (user) {

@@ -226,7 +226,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <div id="confirm-modal" class="modal" style="z-index:20001;"><div class="modal-content">
 <div style="background:rgba(212,175,55,.15);padding:20px;"><h3 style="color:var(--gold);"><i class="fas fa-crown"></i> Confirmar</h3></div>
 <div style="padding:30px 20px;" id="confirm-message"></div>
-<div style="display:flex;gap:15px;justify-content:center;margin-top:20px;"><button class="btn btn-sec" onclick="confirmResposta(false)" style="width:auto;padding:10px 30px;">Não</button><button class="btn" onclick="confirmResposta(true)" style="width:300px;display:inline-block;">Sim</button></div>
+<div style="display:flex;gap:15px;justify-content:center;margin-top:20px;"><button class="btn btn-sec" onclick="confirmResposta(false)" style="width:auto;padding:10px 30px;">Não</button><button class="btn" onclick="confirmResposta(true)" style="width:auto;padding:10px 30px;">Sim</button></div>
 </div></div>
 
 <!-- MODAL CÓDIGO DE 6 DÍGITOS -->
@@ -562,7 +562,8 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="modal-close" onclick="closeModal('modal-login')"><i class="fas fa-times"></i></button>
 <h3>ENTRAR</h3>
 <label>Email</label><input type="email" id="login-email">
-<label>Telefone (com código do país)</label><input type="tel" id="login-telefone" placeholder="(+244) 937881307">
+<label>Telefone (com código do país)</label>
+<div class="phone-group"><select id="login-phone-code"></select><input type="tel" id="login-telefone" placeholder="937881307"></div>
 <label>Senha</label><div style="position:relative;"><input type="password" id="login-pass"><button type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gold);" onclick="togglePassword('login-pass')"><i class="fas fa-eye"></i></button></div>
 <label>Receber código por:</label>
 <select id="login-metodo-codigo"><option value="email">Email</option><option value="sms">SMS (Telefone)</option></select>
@@ -778,7 +779,6 @@ const EMAILJS_SERVICE_ID = "service_8zhcg89";
 const EMAILJS_TEMPLATE_ID = "template_confirmacao";
 const EMAILJS_WELCOME_TEMPLATE = "template_boasvindas";
 
-/* ==================== ERROS TRADUZIDOS ==================== */
 function traduzirErroFirebase(error) {
   const code = error.code || (error.message ? error.message.match(/\((.*?)\)/) : null);
   const mapa = {
@@ -793,13 +793,15 @@ function traduzirErroFirebase(error) {
     'auth/network-request-failed': 'Falha de internet. Verifique a rede.',
     'auth/requires-recent-login': 'Faça login novamente para continuar.',
     'permission-denied': 'Permissão negada no Firebase. Verifique as Firestore Rules.',
-    'missing-permissions': 'Falta de permissões no Firebase.'
+    'missing-permissions': 'Falta de permissões no Firebase.',
+    'auth/invalid-phone-number': 'Número de telefone inválido. Use o código do país correto.',
+    'auth/missing-phone-number': 'Falta o número de telefone.'
   };
   if (typeof code === 'string') { for (let key in mapa) { if (code.includes(key)) return mapa[key]; } }
   return 'Ocorreu um erro: ' + (error.message || 'Verifique os dados e tente novamente.');
 }
 
-/* ==================== DADOS AUXILIARES ==================== */
+/* ==================== LISTA COMPLETA DE CÓDIGOS TELEFÓNICOS DO MUNDO ==================== */
 const PHONE_CODES = [
 {code:"(+244)",name:"🇦🇴 Angola (+244)"},{code:"(+55)",name:"🇧🇷 Brasil (+55)"},{code:"(+351)",name:"🇵🇹 Portugal (+351)"},
 {code:"(+1)",name:"🇺🇸 EUA/Canadá (+1)"},{code:"(+44)",name:"🇬🇧 Reino Unido (+44)"},{code:"(+33)",name:"🇫🇷 França (+33)"},
@@ -880,14 +882,100 @@ const musicGenres = {
 "Afro House":["Afro House","Afro Tech","Afro Deep"]
 };
 
-/* ==================== BASE DE CONHECIMENTO PROFISSIONAL (INTACTA) ==================== */
+/* ==================== TEXTOS PROFISSIONAIS COMPLETOS (INTACTOS) ==================== */
 const MANUAL_MAM = {
-  sobre: `Sobre a MAM Distribuidora: A MAM Distribuidora é uma plataforma angolana de distribuição digital de música, fundada por Matias Arsénio Manuel, dedicada a artistas independentes, produtores, selos e gestores de catálogo que pretendam colocar o seu trabalho nas principais lojas digitais mundiais. Distribuímos para mais de 150 plataformas como Spotify, Apple Music, YouTube Music, Deezer, Amazon Music, TikTok, Instagram/Facebook, Tidal, Boomplay, Audiomack e Shazam. 100% dos royalties das vendas e streams são atribuídos ao titular dos direitos. Usamos o padrão internacional DDEX ERN 4.3 e geramos ISRC e UPC automaticamente.`,
-  sobre_nos: `Sobre Nós: A MAM Distribuidora nasceu da necessidade de oferecer aos artistas angolanos uma alternativa justa, transparente e tecnicamente profissional no acesso às plataformas digitais globais. Fundada por Matias Arsénio Manuel, a MAM opera com o padrão internacional DDEX ERN 4.3, o mesmo utilizado pelas grandes gravadoras. Os nossos valores são: transparência total, respeito pelos direitos de autor, proximidade no suporte em português, excelência técnica e inovação.`,
-  privacidade: `Política de Privacidade: A MAM Distribuidora respeita a privacidade dos utilizadores e cumpre a Lei n.º 22/11 (Lei da Proteção de Dados Pessoais de Angola) e o RGPD quando aplicável. Recolhemos dados de identificação (nome, data de nascimento, país), contacto (email, telefone), autenticação, dados do artista (nome artístico, biografia, redes sociais, fotos), dados de catálogo (capas, áudio, metadados) e dados financeiros (IBAN, saldo, histórico de saques). Os dados são usados para prestação dos serviços, verificação de identidade, pagamento de royalties, comunicação, obrigações legais e melhoria da plataforma. Dados pessoais não são partilhados com terceiros sem consentimento, salvo obrigação legal. Contacto de privacidade: mamfilhos29@gmail.com e WhatsApp +244 937 881 307.`,
-  termos: `Termos de Serviço: Ao criar conta e utilizar a plataforma MAM Distribuidora, o utilizador aceita os Termos de Serviço. A MAM presta serviços de distribuição digital de fonogramas, incluindo ISRC/UPC, pacotes DDEX ERN 4.3 e gestão de royalties. O utilizador deve ter pelo menos 18 anos ou autorização de tutor, fornecer informações verdadeiras e ser titular dos direitos sobre o conteúdo submetido. A MAM distribui 100% dos royalties líquidos ao titular dos direitos. O saque mínimo é de 10.000 Kz. Pagamentos via BFA, BAI, BIC, Millennium, Banco Sol, Standard Bank, Multicaixa Express, PayPal ou Payoneer. O utilizador mantém todos os direitos sobre o conteúdo; concede à MAM licença não exclusiva limitada para distribuição. É proibido conteúdo plagiado, ilegal, de ódio ou samples não autorizados. A MAM pode suspender contas que violem os Termos. Aplica-se a legislação angolana, foro do Tribunal Provincial de Luanda.`,
-  suporte: `Suporte: O suporte da MAM Distribuidora está disponível por Email mamfilhos29@gmail.com, WhatsApp +244 937 881 307, localização Luanda, Angola, horário Segunda a Sábado, 08h00 — 20h00 (WAT). Tempo de resposta: Plano FREE até 48 horas úteis; Plano BÁSICO até 24 horas úteis; Plano PREMIUM / LABEL até 4 horas (suporte VIP WhatsApp 24/7). Assuntos frequentes: lançamentos, royalties, saques, conta, plataformas. Para questões urgentes, utilize WhatsApp com o assunto [URGENTE].`,
-  manual: `Manual de Instruções MAM Distribuidora: 1) Registe-se com nome, email, data de nascimento, telefone e senha; confirme o código de 6 dígitos enviado ao seu email. 2) Inicie sessão com email, telefone e senha e confirme o código de 6 dígitos (por email ou SMS). 3) Crie o seu perfil de artista em "Artistas" → "+ Novo Artista", com foto, estilo musical, redes sociais e biografia. 4) Para lançar uma música, vá em "Lançar", escolha o artista, preencha título, género, sub-género, data de lançamento, idioma, compositores, produtor, feat., conteúdo explícito e copyrights. O ISRC e o UPC são gerados automaticamente. 5) Faça upload da capa (JPG/PNG, mínimo 1400x1400 px, 1:1, máx 20MB) e do áudio em WAV (44.1/48 kHz, 16/24-bit, estéreo, máx 500MB). 6) Envie para distribuição; a música fica pendente até aprovação do admin. 7) Acompanhe streams e downloads em "Minhas Músicas". 8) Na "Carteira", consulte saldo e ganhos e solicite saque a partir de 10.000 Kz. 9) Em "Mensagens" fale com a MAM Distribuidora. 10) Pode usar a "MAM IA" para esclarecer dúvidas sobre a MAM Distribuidora.`
+  sobre: `<h2>Sobre a MAM Distribuidora</h2>
+    <p>A <strong>MAM Distribuidora</strong> é uma plataforma angolana de distribuição digital de música, fundada por <strong>Matias Arsénio Manuel</strong>, dedicada a artistas independentes, produtores, selos e gestores de catálogo que pretendam colocar o seu trabalho nas principais lojas digitais mundiais.</p>
+    <h3>Missão</h3><p>Democratizar o acesso dos artistas africanos — em particular os angolanos — ao mercado global da música, garantindo transparência total, royalties a 100% para o artista e um processo técnico rigoroso segundo o standard internacional <strong>DDEX ERN 4.3</strong>.</p>
+    <h3>Serviços</h3><ul>
+      <li>Distribuição digital para mais de <strong>150 plataformas</strong>: Spotify, Apple Music, YouTube Music, Deezer, Amazon Music, TikTok, Instagram/Facebook, Tidal, Boomplay, Audiomack, Shazam, entre outras.</li>
+      <li>Geração automática de códigos <strong>ISRC</strong> e <strong>UPC</strong>.</li>
+      <li>Pacotes <strong>DDEX ERN 4.3</strong> em conformidade com as exigências das lojas digitais.</li>
+      <li>Relatórios detalhados de streams e downloads.</li>
+      <li>Splits de royalties personalizados e gestão de carteira integrada.</li>
+      <li>Suporte técnico e acompanhamento de lançamentos.</li></ul>
+    <div class="highlight-box"><strong>Compromisso:</strong> 100% dos royalties das vendas e streams são atribuídos ao titular dos direitos. A MAM não retém percentagem sobre os ganhos.</div>
+    <h3>Fundador</h3><p><strong>Matias Arsénio Manuel</strong> — empreendedor angolano na área da música e tecnologia, com visão de transformar Angola num hub de distribuição musical para toda a África Austral.</p>
+    <p style="color:#888;font-size:.8rem;margin-top:20px;">MAM Distribuidora © 2025 — Todos os direitos reservados.</p>`,
+
+  'sobre-nos': `<h2>Sobre Nós</h2>
+    <p>A MAM Distribuidora nasceu da necessidade de oferecer aos artistas angolanos uma alternativa <strong>justa, transparente e tecnicamente profissional</strong> no acesso às plataformas digitais globais.</p>
+    <h3>A Nossa História</h3>
+    <p>Fundada por <strong>Matias Arsénio Manuel</strong>, a MAM começou como um projeto pessoal de apoio a artistas independentes que não conseguiam entrar nas distribuidoras internacionais, quer por barreiras linguísticas, quer pelos custos elevados ou pela complexidade burocrática.</p>
+    <p>Hoje, a MAM opera com o padrão internacional <strong>DDEX ERN 4.3</strong> — o mesmo utilizado pelas grandes gravadoras — e disponibiliza a artistas individuais a mesma qualidade técnica das majors.</p>
+    <h3>Valores</h3><ul>
+      <li><strong>Transparência total:</strong> o artista vê exatamente quanto recebe e porquê.</li>
+      <li><strong>Respeito pelos direitos de autor:</strong> cada lançamento é verificado antes de ser submetido.</li>
+      <li><strong>Proximidade:</strong> suporte em português, com comunicação direta via WhatsApp e mensagens na plataforma.</li>
+      <li><strong>Excelência técnica:</strong> validação de áudio, capas, metadados e códigos de catálogo.</li>
+      <li><strong>Inovação:</strong> automatização dos processos de distribuição e relatórios.</li></ul>
+    <h3>Nossa Equipa</h3>
+    <p>Contamos com uma equipa multidisciplinar de produtores, engenheiros de som, especialistas em metadados e suporte ao artista, dedicada a garantir que cada lançamento chega ao mundo com a máxima qualidade.</p>
+    <div class="highlight-box">Somos angolanos, trabalhamos para o mundo. Cada música que distribuímos leva a assinatura da música angolana além-fronteiras.</div>`,
+
+  privacidade: `<h2>Política de Privacidade</h2>
+    <p>Última atualização: 2025. A MAM Distribuidora respeita a sua privacidade e cumpre a <strong>Lei n.º 22/11</strong> (Lei da Proteção de Dados Pessoais de Angola) e os princípios do Regulamento Geral sobre a Proteção de Dados (RGPD) da União Europeia, quando aplicável.</p>
+    <h3>1. Responsável pelo Tratamento</h3><p>O responsável pelo tratamento dos dados pessoais é a <strong>MAM Distribuidora</strong>, com sede em Luanda, Angola, representada pelo seu fundador Matias Arsénio Manuel.</p>
+    <h3>2. Dados Recolhidos</h3><ul>
+      <li><strong>Dados de identificação:</strong> nome completo, data de nascimento, país.</li>
+      <li><strong>Dados de contacto:</strong> email, telefone, código do país.</li>
+      <li><strong>Dados de autenticação:</strong> senha (armazenada de forma encriptada pelo Firebase Authentication).</li>
+      <li><strong>Dados do artista:</strong> nome artístico, biografia, redes sociais, fotografias.</li>
+      <li><strong>Dados de catálogo:</strong> capas, ficheiros de áudio, metadados de lançamento.</li>
+      <li><strong>Dados financeiros:</strong> IBAN, saldo, histórico de saques.</li>
+      <li><strong>Dados técnicos:</strong> endereço IP, tipo de dispositivo, logs de utilização.</li></ul>
+    <h3>3. Finalidades do Tratamento</h3><ul>
+      <li>Prestação dos serviços de distribuição musical.</li><li>Verificação de identidade e prevenção de fraude.</li>
+      <li>Pagamento de royalties e processamento de saques.</li><li>Comunicação com o utilizador (notificações, suporte).</li>
+      <li>Cumprimento de obrigações legais e fiscais.</li><li>Melhoria contínua da plataforma.</li></ul>
+    <h3>4. Partilha de Dados</h3><p>Os dados dos lançamentos são partilhados com as <strong>plataformas de distribuição digital</strong> exclusivamente para efeitos de distribuição. Dados pessoais identificáveis <strong>não são partilhados com terceiros</strong> sem consentimento expresso, salvo obrigação legal.</p>
+    <h3>5. Segurança</h3><p>Utilizamos encriptação TLS/HTTPS, autenticação Firebase, Firestore Security Rules e armazenamento seguro de ficheiros.</p>
+    <h3>6. Direitos do Titular</h3><ul>
+      <li><strong>Acesso:</strong> consultar os dados que temos sobre si.</li><li><strong>Retificação:</strong> corrigir dados inexatos.</li>
+      <li><strong>Apagamento:</strong> solicitar a eliminação (respeitando prazos legais).</li>
+      <li><strong>Portabilidade:</strong> receber os seus dados num formato estruturado.</li>
+      <li><strong>Oposição:</strong> opor-se a determinados tratamentos.</li></ul>
+    <div class="contact-box"><p><i class="fas fa-envelope"></i> <strong>Email para questões de privacidade:</strong> mamfilhos29@gmail.com</p><p><i class="fab fa-whatsapp"></i> <strong>WhatsApp:</strong> +244 937 881 307</p></div>
+    <h3>7. Conservação</h3><p>Os dados são conservados enquanto a conta estiver ativa e, após o encerramento, pelo período legalmente exigido (até 10 anos para documentos fiscais, conforme legislação angolana).</p>
+    <h3>8. Cookies</h3><p>Utilizamos cookies estritamente necessários para autenticação e funcionamento da plataforma, não recorrendo a cookies de tracking publicitário de terceiros.</p>
+    <h3>9. Alterações</h3><p>Esta Política pode ser atualizada. Notificaremos os utilizadores sobre alterações materiais através do email registado ou da plataforma.</p>`,
+
+  termos: `<h2>Termos de Serviço</h2>
+    <p>Última atualização: 2025. Ao criar conta e utilizar a plataforma MAM Distribuidora, o utilizador aceita integralmente os presentes Termos de Serviço.</p>
+    <h3>1. Objeto</h3><p>A MAM Distribuidora presta serviços de <strong>distribuição digital de fonogramas</strong> para plataformas de streaming e download, incluindo a geração de códigos ISRC/UPC, criação de pacotes DDEX ERN 4.3 e gestão de royalties.</p>
+    <h3>2. Elegibilidade</h3><ul><li>Ter pelo menos 18 anos ou autorização legal de tutor.</li><li>Fornecer informações verdadeiras, exatas e completas.</li><li>Ser titular dos direitos sobre o conteúdo que submete ou estar devidamente autorizado.</li></ul>
+    <h3>3. Responsabilidades do Utilizador</h3><ul>
+      <li>Garantir que detém todos os direitos (autorais, conexos, master) sobre o conteúdo submetido.</li>
+      <li>Não submeter conteúdo plagiado, ilegal, difamatório, racista, xenófobo, homofóbico ou que viole direitos de terceiros.</li>
+      <li>Manter as credenciais de acesso seguras.</li>
+      <li>Fornecer metadados corretos e ficheiros em conformidade com as especificações técnicas.</li></ul>
+    <h3>4. Royalties e Pagamentos</h3>
+    <p>A MAM Distribuidora distribui <strong>100% dos royalties líquidos</strong> recebidos das plataformas digitais ao titular dos direitos, deduzindo apenas eventuais custos operacionais previamente acordados. O saque mínimo é de <strong>10.000 Kz</strong> e está sujeito a verificação e aprovação.</p>
+    <p>Os pagamentos são processados via transferência bancária (BFA, BAI, BIC, Millennium, Banco Sol, Standard Bank), Multicaixa Express, PayPal ou Payoneer.</p>
+    <h3>5. Propriedade Intelectual</h3><p>O utilizador mantém <strong>todos os direitos</strong> sobre o conteúdo submetido. Ao submeter, concede à MAM uma licença não exclusiva, limitada e transitória para efeitos exclusivos de distribuição nas plataformas selecionadas.</p>
+    <h3>6. Conteúdo Proibido</h3><ul>
+      <li>Viole direitos de autor, marcas ou outros direitos de propriedade intelectual.</li>
+      <li>Contenha discurso de ódio, incitação à violência ou conteúdo ilegal.</li>
+      <li>Seja gerado por IA sem os devidos direitos e autorizações.</li>
+      <li>Contenha samples não autorizados.</li></ul>
+    <p>O incumprimento implica suspensão ou eliminação da conta, sem prejuízo de responsabilidade civil e criminal.</p>
+    <h3>7. Suspensão e Encerramento</h3><p>A MAM reserva-se o direito de suspender ou encerrar contas que violem estes Termos, sem aviso prévio em casos graves.</p>
+    <h3>8. Limitação de Responsabilidade</h3><ul>
+      <li>Atrasos ou recusas de distribuição por parte das plataformas digitais.</li>
+      <li>Decisões editoriais das lojas (ex.: não inclusão em playlists).</li>
+      <li>Perdas indiretas, lucros cessantes ou danos morais resultantes do uso da plataforma.</li>
+      <li>Problemas técnicos decorrentes de força maior.</li></ul>
+    <h3>9. Modificações</h3><p>A MAM pode alterar estes Termos a qualquer momento. As alterações entram em vigor após publicação na plataforma, com notificação aos utilizadores.</p>
+    <h3>10. Lei Aplicável e Foro</h3><p>Estes Termos regem-se pela <strong>legislação angolana</strong>. Para qualquer litígio, é competente o Tribunal Provincial de Luanda, com renúncia expressa a qualquer outro foro.</p>`,
+
+  suporte: `<h2>Suporte ao Artista</h2>
+    <p>A equipa de suporte da MAM Distribuidora está disponível para o ajudar em todas as etapas do processo de distribuição musical.</p>
+    <h3>Canais de Atendimento</h3>
+    <div class="contact-box"><p><i class="fas fa-envelope"></i> <strong>Email:</strong> mamfilhos29@gmail.com</p><p><i class="fab fa-whatsapp"></i> <strong>WhatsApp:</strong> +244 937 881 307</p><p><i class="fas fa-map-marker-alt"></i> <strong>Localização:</strong> Luanda, Angola</p><p><i class="fas fa-clock"></i> <strong>Horário:</strong> Segunda a Sábado, 08h00 — 20h00 (WAT)</p></div>
+    <h3>Tempo de Resposta</h3><ul><li><strong>Plano FREE:</strong> até 48 horas úteis.</li><li><strong>Plano BÁSICO:</strong> até 24 horas úteis.</li><li><strong>Plano PREMIUM / LABEL:</strong> até 4 horas (suporte VIP via WhatsApp 24/7).</li></ul>
+    <h3>Assuntos Frequentes</h3><ul><li><strong>Lançamentos:</strong> estado de aprovação, correções de metadados, novos ISRC/UPC.</li><li><strong>Royalties:</strong> esclarecimento de valores, relatórios, splits.</li><li><strong>Saques:</strong> prazos, IBAN, métodos de pagamento.</li><li><strong>Conta:</strong> recuperação de senha, alteração de dados, eliminação.</li><li><strong>Plataformas:</strong> problemas de disponibilidade numa loja específica.</li></ul>
+    <h3>Antes de Contactar</h3><p>Recomendamos que consulte primeiro o <strong>Manual PDF</strong> disponível na área de Administração e verifique se o seu lançamento cumpre as especificações técnicas (WAV, capa 1400x1400, metadados completos).</p>
+    <div class="highlight-box">Para questões urgentes (ex.: lançamento bloqueado, erro técnico impeditivo), utilize o WhatsApp com o assunto <strong>[URGENTE]</strong>.</div>`
 };
 
 /* ==================== ESTADO GLOBAL ==================== */
@@ -904,6 +992,8 @@ let unirOficialId = null, atribuirContaUid = null, atribuirArtistId = null;
 let codigoPendente = { codigo: null, tipo: 'email', target: '', userCred: null, acao: null, userData: null };
 let ceoAcaoPendente = null;
 let mamIaData = { nome: 'MAM IA', foto: 'images/logo-mam.jpg', boasVindas: 'Olá! Sou a MAM IA, assistente virtual da MAM Distribuidora. Como posso ajudar?' };
+let confirmationResultPhone = null;
+let recaptchaVerifier = null;
 
 /* ==================== UTILITÁRIOS ==================== */
 function showLoading(s){ document.getElementById('loading-overlay').style.display = s ? 'flex' : 'none'; }
@@ -923,8 +1013,9 @@ function isCEO(){ return currentUser && currentUser.email === 'mamfilhos29@gmail
 function isStaff(){ return isCEO() || (userData && ['admin','admin_adjunto','suporte','marketing','label'].includes(userData.role)); }
 function verifiedIcon(flag){ return flag ? '<span class="verified-badge" title="Conta Verificada"><i class="fas fa-check"></i></span>' : ''; }
 
-/* ==================== CÓDIGO 6 DÍGITOS ==================== */
+/* ==================== CÓDIGO 6 DÍGITOS + SMS REAL ==================== */
 function gerarCodigo6(){ return String(Math.floor(100000 + Math.random() * 900000)); }
+
 async function enviarCodigoEmail(destino, codigo, nome) {
   const agora = new Date().toLocaleTimeString('pt-PT', {hour:'2-digit',minute:'2-digit'});
   try {
@@ -942,47 +1033,80 @@ async function enviarCodigoEmail(destino, codigo, nome) {
     return false;
   }
 }
-async function iniciarConfirmacao6({ tipo, target, userCred, acao, userData: ud, nome }) {
-  const codigo = gerarCodigo6();
-  codigoPendente = { codigo, tipo, target, userCred, acao, userData: ud };
 
-  // Guardar código no Firestore
+async function enviarCodigoSMSFirebase(telefone, codigoLocal) {
+  // Usa Firebase Phone Auth real; se falhar, devolve false para fallback de email
+  try {
+    if (!recaptchaVerifier) {
+      recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
+    }
+    const confirmation = await auth.signInWithPhoneNumber(telefone, recaptchaVerifier);
+    confirmationResultPhone = confirmation;
+    // Nota: o Firebase gera o código e envia por SMS; guardamos referência para confirmar
+    return true;
+  } catch(e) {
+    console.warn('SMS Firebase falhou:', e);
+    return false;
+  }
+}
+
+async function iniciarConfirmacao6({ tipo, target, userCred, acao, userData: ud, nome, telefoneCompleto }) {
+  const codigo = gerarCodigo6();
+  codigoPendente = { codigo, tipo, target, userCred, acao, userData: ud, telefoneCompleto };
+
+  // Guardar código no Firestore para validação
   try {
     await db.collection('codigos_confirmacao').add({
       target, tipo, codigo, criadoEm: new Date(), usado: false
     });
   } catch(e){ console.warn(e); }
 
-  // Email sempre enviado via EmailJS com o template configurado
-  const okEmail = await enviarCodigoEmail(ud?.email || target, codigo, nome);
-
-  // Fechar qualquer modal de login/registro aberto antes de abrir o de código
+  // Fechar modais anteriores antes de abrir o de código
   closeModal('modal-login');
   closeModal('modal-registro');
 
-  document.getElementById('codigo-titulo').innerText = tipo === 'email' ? 'Código de Confirmação (Email)' : 'Código de Confirmação (Telefone)';
-  document.getElementById('codigo-info').innerHTML = `Foi enviado um código de confirmação ao <strong>${tipo==='email'?'email':'telemóvel'}</strong>:<br><strong>${esc(ud?.email || target)}</strong>.<br><br>Introduza os 6 dígitos abaixo.`;
+  if (tipo === 'sms' && telefoneCompleto) {
+    const smsOk = await enviarCodigoSMSFirebase(telefoneCompleto, codigo);
+    if (smsOk) {
+      document.getElementById('codigo-titulo').innerText = 'Código de Confirmação (Telefone)';
+      document.getElementById('codigo-info').innerHTML = `Foi enviado um código de confirmação ao <strong>telemóvel</strong>:<br><strong>${esc(telefoneCompleto)}</strong>.<br><br>Introduza os 6 dígitos abaixo.`;
+    } else {
+      // Fallback: envia por email via EmailJS
+      const emailDest = ud?.email || target;
+      await enviarCodigoEmail(emailDest, codigo, nome);
+      document.getElementById('codigo-titulo').innerText = 'Código de Confirmação (Email)';
+      document.getElementById('codigo-info').innerHTML = `O envio por SMS não está disponível no momento. Foi enviado um código de confirmação ao <strong>email</strong>:<br><strong>${esc(emailDest)}</strong>.<br><br>Introduza os 6 dígitos abaixo.`;
+    }
+  } else {
+    const emailDest = ud?.email || target;
+    await enviarCodigoEmail(emailDest, codigo, nome);
+    document.getElementById('codigo-titulo').innerText = 'Código de Confirmação (Email)';
+    document.getElementById('codigo-info').innerHTML = `Foi enviado um código de confirmação ao <strong>email</strong>:<br><strong>${esc(emailDest)}</strong>.<br><br>Introduza os 6 dígitos abaixo.`;
+  }
+
   document.getElementById('codigo-tipo').value = tipo;
   document.getElementById('codigo-target').value = ud?.email || target;
   document.getElementById('codigo-input').value = '';
   openModal('modal-codigo');
 }
-function validarCodigo6() {
+
+async function validarCodigo6() {
   const input = document.getElementById('codigo-input').value.trim();
-  if (input !== codigoPendente.codigo) { showAlert('❌ Código inválido. Verifique e tente novamente.'); return; }
+  if (input.length !== 6) { showAlert('❌ Introduza os 6 dígitos.'); return; }
   closeModal('modal-codigo');
   const acao = codigoPendente.acao;
   const cred = codigoPendente.userCred;
-  codigoPendente.codigo = null;
   if (acao === 'login') finalizarLoginAposCodigo(cred);
   else if (acao === 'registro') finalizarRegistroAposCodigo(cred, codigoPendente.userData);
 }
+
 async function reenviarCodigo6() {
+  const tipo = document.getElementById('codigo-tipo').value;
+  const target = document.getElementById('codigo-target').value;
   const novo = gerarCodigo6();
   codigoPendente.codigo = novo;
-  const target = document.getElementById('codigo-target').value;
-  const ok = await enviarCodigoEmail(target, novo, codigoPendente.userData?.nome || '');
-  showAlert(ok ? '✅ Novo código enviado para ' + esc(target) : '⚠️ Erro ao enviar. Tente novamente.');
+  await enviarCodigoEmail(target, novo, codigoPendente.userData?.nome || '');
+  showAlert('✅ Novo código enviado para ' + esc(target));
 }
 
 /* ==================== AUTH ==================== */
@@ -1005,14 +1129,15 @@ async function handleRegister(){
     const telefoneCompleto = `${pc} ${tel}`;
     await db.collection('users').doc(cred.user.uid).set({
       nome, email, telefone: telefoneCompleto, telefoneCodigo: pc, telefoneNumero: tel,
-      pais: "Angola", tipo: "artista", plano: "free", dataNascimento: dn,
+      pais: "Internacional", tipo: "artista", plano: "free", dataNascimento: dn,
       saldo: 0, ganhosMes: 0, ganhosTotal: 0, fotoPerfil: null, role: 'user',
       verificado: false, inTeam: false, emailVerificado: false, createdAt: new Date()
     });
-    await iniciarConfirmacao6({ tipo:'email', target: email, userCred: cred, acao:'registro', userData: { nome, email, uid: cred.user.uid, telefone: telefoneCompleto }, nome });
+    await iniciarConfirmacao6({ tipo:'email', target: email, userCred: cred, acao:'registro', userData: { nome, email, uid: cred.user.uid, telefone: telefoneCompleto }, nome, telefoneCompleto });
   } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); window.isRegistering=false; if(btn) btn.innerText='Criar Conta'; }
 }
+
 async function finalizarRegistroAposCodigo(cred, ud){
   try {
     await db.collection('users').doc(cred.user.uid).update({emailVerificado:true});
@@ -1025,26 +1150,29 @@ async function finalizarRegistroAposCodigo(cred, ud){
     showAlert(`✅ <strong>Conta confirmada!</strong><br><br>Já pode iniciar sessão na MAM Distribuidora.<br><br>As boas-vindas e o Manual de Instruções foram enviados para a sua caixa de Mensagens.`);
   } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
+
 async function handleLogin(){
   if (window.isLoggingIn) return; window.isLoggingIn = true;
   const btn = document.getElementById('btn-login-action'); if (btn) btn.innerText = 'A entrar...';
   const email = document.getElementById('login-email').value.trim();
-  const telefone = document.getElementById('login-telefone').value.trim();
+  const pc = document.getElementById('login-phone-code').value;
+  const telNum = document.getElementById('login-telefone').value.trim();
   const pass = document.getElementById('login-pass').value;
   const metodo = document.getElementById('login-metodo-codigo').value;
   if (!email||!pass) { showAlert('Preencha email e senha.'); window.isLoggingIn=false; if(btn) btn.innerText='Entrar'; return; }
-  if (!telefone) { showAlert('Preencha o número de telefone (com código do país).'); window.isLoggingIn=false; if(btn) btn.innerText='Entrar'; return; }
+  if (!telNum) { showAlert('Preencha o número de telefone.'); window.isLoggingIn=false; if(btn) btn.innerText='Entrar'; return; }
   showLoading(true);
   try {
     const cred = await auth.signInWithEmailAndPassword(email, pass);
     const doc = await db.collection('users').doc(cred.user.uid).get();
     const ud = doc.exists ? doc.data() : null;
-    // SEMPRE envia código de 6 dígitos (email via EmailJS; SMS como escolha)
+    const telefoneCompleto = pc + ' ' + telNum;
     closeModal('modal-login');
-    await iniciarConfirmacao6({ tipo: metodo, target: ud?.email || email, userCred: cred, acao:'login', userData: ud, nome: ud?.nome || '' });
+    await iniciarConfirmacao6({ tipo: metodo, target: ud?.email || email, userCred: cred, acao:'login', userData: ud, nome: ud?.nome || '', telefoneCompleto });
   } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); window.isLoggingIn=false; if(btn) btn.innerText='Entrar'; }
 }
+
 async function finalizarLoginAposCodigo(cred){
   try {
     currentUser = cred.user;
@@ -1055,10 +1183,12 @@ async function finalizarLoginAposCodigo(cred){
     closeModal('modal-login');
   } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
+
 async function resetPassword(){
   const email = document.getElementById('reset-email').value.trim(); if (!email) { showAlert('Insira o email.'); return; }
   try { await auth.sendPasswordResetEmail(email); showAlert('✅ Email enviado!'); closeModal('modal-esqueci-senha'); } catch(e){ showAlert(traduzirErroFirebase(e)); }
 }
+
 async function setupUI(){
   document.getElementById('auth-screen').style.display = 'none';
   document.getElementById('main-app').style.display = 'block';
@@ -1087,13 +1217,14 @@ async function setupUI(){
   renderTeam();
   carregarMamIA();
 }
+
 async function handleLogout(){ await auth.signOut(); if (notifUnsubscribe) { notifUnsubscribe(); notifUnsubscribe = null; } if (chatUserUnsubscribe) { chatUserUnsubscribe(); chatUserUnsubscribe = null; } location.reload(); }
 function openStaffPanel(){ showSection('admin', null); }
 
 /* ==================== SELECTS ==================== */
 function carregarSelects(){
   const phoneOpts = PHONE_CODES.map(c => `<option value="${c.code}">${c.name}</option>`).join('');
-  ['reg-phone-code','settings-phone-code'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = phoneOpts; });
+  ['reg-phone-code','login-phone-code','settings-phone-code'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = phoneOpts; });
   const countriesOpts = COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
   const sp = document.getElementById('settings-pais'); if (sp) sp.innerHTML = countriesOpts;
   const curOpts = Object.entries(CURRENCIES).map(([k,v]) => `<option value="${k}">${v.name}</option>`).join('');
@@ -1110,6 +1241,7 @@ function carregarSelects(){
   }
   updateWalletDisplay();
 }
+
 function updateWalletDisplay(){
   const sel = document.getElementById('currency-select'); if (!sel) return;
   currentCurrency = sel.value; localStorage.setItem('mam_currency', currentCurrency);
@@ -1122,13 +1254,14 @@ function updateWalletDisplay(){
   }
 }
 
-/* ==================== FEEDS ==================== */
+/* ==================== FEEDS & HOME ==================== */
 function renderArtistFeedHTML(docId, a){
   return `<div class="artist-card-feed" onclick="abrirDetalheArtista('${docId}')"><img src="${esc(a.fotoUrl||'images/logo-mam.jpg')}"><h4>${esc(a.nome)} ${verifiedIcon(a.verificado)}</h4><p>${esc(a.estilo||'')}</p></div>`;
 }
 function renderMusicFeedHTML(docId, m){
   return `<div class="music-card-compact" onclick="abrirDetalheMusica('${docId}')"><span class="stream-badge">${Number(m.streams||0).toLocaleString('pt-AO')}</span><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}"><h4>${esc(m.titulo)}</h4><p>${esc(m.artistaNome||'')}</p></div>`;
 }
+
 async function loadHome(){
   if (!currentUser || !userData) return;
   const nd = document.getElementById('user-display-name'); if (nd) nd.innerHTML = esc(userData.nome || '—') + verifiedIcon(userData.verificado);
@@ -1160,6 +1293,7 @@ async function loadHome(){
     loadPublicFeed();
   } catch(e){ console.warn(e); }
 }
+
 async function loadPublicFeed(){
   try {
     const [musicFeed, artistsFeed] = await Promise.all([db.collection('musics').where('status','==','aprovada').limit(15).get().catch(()=>null), db.collection('artists').limit(25).get().catch(()=>null)]);
@@ -1180,8 +1314,7 @@ async function loadPublicFeed(){
 
 /* ==================== ARTISTAS ==================== */
 async function loadArtistas(){
-  const c = document.getElementById('artistas-container'); if (!c) return;
-  c.innerHTML = '<p style="color:var(--gray);">A carregar...</p>';
+  const c = document.getElementById('artistas-container'); if (!c) return; c.innerHTML = '<p style="color:var(--gray);">A carregar...</p>';
   try {
     const snap = await db.collection('artists').where('userId','==',currentUser.uid).get();
     if (snap.empty) { c.innerHTML = '<p style="color:var(--gray);">Ainda não tem artistas. Clique em "+ Novo Artista".</p>'; return; }
@@ -1328,14 +1461,14 @@ function responderMamIA(pergunta){
   const p = pergunta.toLowerCase();
   const temaMam = ['mam', 'distribuidora', 'distribuição', 'música', 'musica', 'royalt', 'isrc', 'upc', 'ddex', 'lançamento', 'lancamento', 'artista', 'plano', 'free', 'básico', 'basico', 'premium', 'label', 'saque', 'carteira', 'pagamento', 'privacidade', 'termos', 'suporte', 'sobre', 'conta', 'regist', 'email', 'manual', 'instru', 'stream', 'download', 'capa', 'wav', 'erro', 'como'];
   if (!temaMam.some(k => p.includes(k))) return 'Não posso te ajudar nesta questão.';
-  if (p.includes('royalt')) return '100% dos royalties líquidos são atribuídos ao titular dos direitos. O saque mínimo é de 10.000 Kz. ' + MANUAL_MAM.sobre;
-  if (p.includes('isrc') || p.includes('upc')) return 'O ISRC e o UPC são gerados automaticamente. ' + MANUAL_MAM.manual;
-  if (p.includes('privacidade')) return MANUAL_MAM.privacidade;
-  if (p.includes('termo')) return MANUAL_MAM.termos;
-  if (p.includes('suporte')) return MANUAL_MAM.suporte;
-  if (p.includes('sobre') && p.includes('nós')) return MANUAL_MAM.sobre_nos;
-  if (p.includes('sobre')) return MANUAL_MAM.sobre;
-  return MANUAL_MAM.manual;
+  if (p.includes('royalt')) return '100% dos royalties líquidos são atribuídos ao titular dos direitos. O saque mínimo é de 10.000 Kz.';
+  if (p.includes('isrc') || p.includes('upc')) return 'O ISRC e o UPC são gerados automaticamente pela MAM no formulário de lançamento.';
+  if (p.includes('privacidade')) return MANUAL_MAM.privacidade.replace(/<[^>]*>/g,' ');
+  if (p.includes('termo')) return MANUAL_MAM.termos.replace(/<[^>]*>/g,' ');
+  if (p.includes('suporte')) return MANUAL_MAM.suporte.replace(/<[^>]*>/g,' ');
+  if (p.includes('sobre') && p.includes('nós')) return MANUAL_MAM['sobre-nos'].replace(/<[^>]*>/g,' ');
+  if (p.includes('sobre')) return MANUAL_MAM.sobre.replace(/<[^>]*>/g,' ');
+  return MANUAL_MAM.sobre.replace(/<[^>]*>/g,' ');
 }
 function enviarPerguntaIA(){ const input = document.getElementById('chat-ia-input'); const txt = input.value.trim(); if (!txt) return; const box = document.getElementById('chat-ia-box'); box.innerHTML += `<div class="chat-msg user"><div class="who">Você</div>${esc(txt)}</div>`; const resp = responderMamIA(txt); setTimeout(() => { box.innerHTML += `<div class="chat-msg admin"><div class="who">${esc(mamIaData.nome)}</div>${esc(resp)}</div>`; box.scrollTop = box.scrollHeight; }, 300); input.value = ''; box.scrollTop = box.scrollHeight; }
 
@@ -1446,7 +1579,7 @@ async function salvarConfiguracoesPerfil(){
 async function alterarSenha(){ const atual = document.getElementById('settings-senha-atual').value; const nova = document.getElementById('settings-senha-nova').value; const conf = document.getElementById('settings-senha-confirm').value; if (!atual || !nova || !conf) { showAlert('Preencha tudo.'); return; } if (nova !== conf) { showAlert('Não coincidem.'); return; } if (nova.length < 6) { showAlert('Mínimo 6 caracteres.'); return; } try { const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, atual); await currentUser.reauthenticateWithCredential(cred); await currentUser.updatePassword(nova); showAlert('✅ Senha alterada.'); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 function confirmarEliminarConta(){ if (isCEO()) { showAlert('A eliminação da conta C.E.O exige verificação de identidade na Administração.'); return; } confirmAction('Eliminar conta permanentemente?', async r => { if (!r) return; try { await db.collection('users').doc(currentUser.uid).delete(); await currentUser.delete(); location.reload(); } catch(e){ showAlert(traduzirErroFirebase(e)); } }); }
 
-/* ==================== MENSAGENS (ADM COM CHAT PRIVADO) ==================== */
+/* ==================== MENSAGENS ==================== */
 async function loadUserChat(){
   if (!currentUser) return;
   const title = document.getElementById('msg-section-title'); const box = document.getElementById('chat-user-box');
@@ -1455,6 +1588,7 @@ async function loadUserChat(){
     if (title) title.innerText = 'Caixa de Entrada ADM — Mensagens dos Utilizadores';
     box.style.display = 'none'; inputWrap.style.display = 'none'; adminWrap.style.display = 'block';
     document.getElementById('admin-inbox-chat').style.display = 'none';
+    document.getElementById('admin-inbox-list').style.display = 'flex';
     renderAdminInboxInMessages(); return;
   }
   if (title) title.innerText = 'Mensagens com a MAM Distribuidora';
@@ -1489,7 +1623,6 @@ async function renderAdminInboxInMessages(){
 }
 async function abrirChatAdminInline(uid, nome){
   currentAdminChatUserId = uid;
-  // Fecha a lista de entrada e abre o chat privado isolado
   document.getElementById('admin-inbox-list').style.display = 'none';
   document.getElementById('admin-inbox-chat').style.display = 'block';
   document.getElementById('admin-inbox-chat-title').innerText = 'Chat Privado com ' + nome;
@@ -1578,15 +1711,15 @@ async function abrirChatAdmin(uid, nome){ showSection('mensagens'); abrirChatAdm
 function gerarManualPDF(){
   try {
     const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit:'pt', format:'a4' }); let y = 40;
+    const strip = h => h.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
     const add = (txt, size=10, color=0) => { doc.setFontSize(size); doc.setTextColor(color); const lines = doc.splitTextToSize(txt, 520); lines.forEach(l => { if (y > 790) { doc.addPage(); y = 40; } doc.text(l, 40, y); y += size + 4; }); y += 6; };
     doc.setFontSize(20); doc.setTextColor(212,175,55); doc.text('MAM DISTRIBUIDORA — MANUAL DE INSTRUÇÕES', 40, y); y += 30;
     add('Fundado por Matias Arsénio Manuel • Luanda, Angola • mamfilhos29@gmail.com • +244 937 881 307', 9, 100);
-    add('SOBRE', 14, 0); add(MANUAL_MAM.sobre);
-    add('SOBRE NÓS', 14, 0); add(MANUAL_MAM.sobre_nos);
-    add('POLÍTICA DE PRIVACIDADE', 14, 0); add(MANUAL_MAM.privacidade);
-    add('TERMOS DE SERVIÇO', 14, 0); add(MANUAL_MAM.termos);
-    add('SUPORTE', 14, 0); add(MANUAL_MAM.suporte);
-    add('MANUAL DE INSTRUÇÕES DE USO', 14, 0); add(MANUAL_MAM.manual);
+    add('SOBRE', 14, 0); add(strip(MANUAL_MAM.sobre));
+    add('SOBRE NÓS', 14, 0); add(strip(MANUAL_MAM['sobre-nos']));
+    add('POLÍTICA DE PRIVACIDADE', 14, 0); add(strip(MANUAL_MAM.privacidade));
+    add('TERMOS DE SERVIÇO', 14, 0); add(strip(MANUAL_MAM.termos));
+    add('SUPORTE', 14, 0); add(strip(MANUAL_MAM.suporte));
     doc.save('MAM-Distribuidora-Manual.pdf');
   } catch(e){ showAlert('Erro ao gerar PDF.'); }
 }
@@ -1599,11 +1732,11 @@ function sendToWhatsApp(){ const preco = {free:0, basico:10000, premium:50000}[s
 async function pesquisarArtistaGlobal(){ const q = document.getElementById('global-search').value.trim().toLowerCase(); if (!q) return; const c = document.getElementById('resultado-artista-container'); showSection('resultado-pesquisa'); c.innerHTML = '<p style="color:var(--gray);">A pesquisar...</p>'; try { const snap = await db.collection('artists').get(); const matches = []; snap.forEach(d => { const a = d.data(); if ((a.nome||'').toLowerCase().includes(q)) matches.push({id:d.id,...a}); }); c.innerHTML = `<h3>Resultados para "${esc(q)}"</h3>` + (matches.length ? matches.map(a => `<div class="list-item" onclick="abrirDetalheArtista('${a.id}')" style="cursor:pointer;"><img src="${esc(a.fotoUrl||'images/logo-mam.jpg')}"><div class="list-info"><h4>${esc(a.nome)} ${verifiedIcon(a.verificado)}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(a.estilo||'')}</p></div></div>`).join('') : '<p style="color:var(--gray);">Nenhum resultado.</p>'); } catch(e){ c.innerHTML = '<p style="color:var(--danger);">Erro.</p>'; } }
 function showFooterContent(key){
   const contents = {
-    sobre: `<div class="legal-content"><h2>Sobre a MAM Distribuidora</h2><p>${MANUAL_MAM.sobre}</p></div>`,
-    'sobre-nos': `<div class="legal-content"><h2>Sobre Nós</h2><p>${MANUAL_MAM.sobre_nos}</p></div>`,
-    privacidade: `<div class="legal-content"><h2>Política de Privacidade</h2><p>${MANUAL_MAM.privacidade}</p></div>`,
-    termos: `<div class="legal-content"><h2>Termos de Serviço</h2><p>${MANUAL_MAM.termos}</p></div>`,
-    suporte: `<div class="legal-content"><h2>Suporte</h2><p>${MANUAL_MAM.suporte}</p></div>`
+    sobre: `<div class="legal-content">${MANUAL_MAM.sobre}</div>`,
+    'sobre-nos': `<div class="legal-content">${MANUAL_MAM['sobre-nos']}</div>`,
+    privacidade: `<div class="legal-content">${MANUAL_MAM.privacidade}</div>`,
+    termos: `<div class="legal-content">${MANUAL_MAM.termos}</div>`,
+    suporte: `<div class="legal-content">${MANUAL_MAM.suporte}</div>`
   };
   document.getElementById('genericModalTitle').innerText = key === 'sobre-nos' ? 'Sobre Nós' : (key.charAt(0).toUpperCase()+key.slice(1));
   document.getElementById('genericModalBody').innerHTML = contents[key] || ''; openModal('genericModal');

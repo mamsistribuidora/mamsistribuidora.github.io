@@ -10,7 +10,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 :root{--gold:#d4af37;--card:rgba(15,15,15,.98);--text:#fff;--gray:#888;--success:#28a745;--danger:#dc3545;--warn:#ffc107;--info:#2196f3}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -229,7 +228,6 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <div style="display:flex;gap:15px;justify-content:center;margin-top:20px;"><button class="btn btn-sec" onclick="confirmResposta(false)" style="width:auto;padding:10px 30px;">Não</button><button class="btn" onclick="confirmResposta(true)" style="width:auto;padding:10px 30px;">Sim</button></div>
 </div></div>
 
-<!-- MODAL CÓDIGO 6 DÍGITOS (SÓ EMAIL) -->
 <div id="modal-codigo" class="modal"><div class="modal-content" style="max-width:500px;">
 <button class="modal-close" onclick="closeModal('modal-codigo')"><i class="fas fa-times"></i></button>
 <h3>Código de Confirmação (Email)</h3>
@@ -241,7 +239,6 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn btn-sec" style="margin-top:8px;" onclick="reenviarCodigo6()">Reenviar código</button>
 </div></div>
 
-<!-- MODAL VERIFICAÇÃO C.E.O -->
 <div id="modal-identidade-ceo" class="modal"><div class="modal-content" style="max-width:600px;">
 <button class="modal-close" onclick="closeModal('modal-identidade-ceo')"><i class="fas fa-times"></i></button>
 <h3>Verificação de Identidade — C.E.O</h3>
@@ -251,7 +248,6 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn btn-danger" onclick="confirmarIdentidadeCEO()">Confirmar Identidade</button>
 </div></div>
 
-<!-- MODAL MAM IA EDIT (C.E.O) -->
 <div id="modal-mam-ia" class="modal"><div class="modal-content" style="max-width:600px;">
 <button class="modal-close" onclick="closeModal('modal-mam-ia')"><i class="fas fa-times"></i></button>
 <h3>MAM IA — Perfil da Equipa</h3>
@@ -265,7 +261,6 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn btn-success" onclick="salvarMamIA()">Guardar</button>
 </div></div>
 
-<!-- MODAL CHAT MAM IA -->
 <div id="modal-chat-ia" class="modal"><div class="modal-content" style="max-width:650px;">
 <button class="modal-close" onclick="closeModal('modal-chat-ia')"><i class="fas fa-times"></i></button>
 <h3><i class="fas fa-robot" style="color:var(--gold);"></i> MAM IA — Assistente</h3>
@@ -274,7 +269,6 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn" onclick="enviarPerguntaIA()">Perguntar</button>
 </div></div>
 
-<!-- MODAIS ADMIN -->
 <div id="modal-unir" class="modal"><div class="modal-content" style="max-width:600px;">
 <button class="modal-close" onclick="closeModal('modal-unir')"><i class="fas fa-times"></i></button>
 <h3>Unir Perfis de Artista</h3>
@@ -454,7 +448,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <form id="form-lancamento" onsubmit="return false;">
 <label>Título da Música</label><input type="text" id="music-titulo" placeholder="Ex: Minha Música">
 <label>Artista</label><select id="music-artista-select"><option value="">-- Escolha --</option></select>
-<div class="form-row"><div><label>Género Principal</label><select id="music-estilo"><option value="">-- Escolha --</option></select></div><div><label>Sub-Género</label><select id="music-sub-estilo"><option value="">-- Escolha --</option></select></div></div>
+<div class="form-row"><div><label>Género Principal</label><select id="music-estilo" onchange="atualizarSubgeneros()"><option value="">-- Escolha --</option></select></div><div><label>Sub-Género</label><select id="music-sub-estilo"><option value="">-- Escolha o género primeiro --</option></select></div></div>
 <div class="form-row"><div><label>Data de lançamento</label><input type="date" id="music-data"></div><div><label>Idioma</label><select id="music-idioma"><option>Português</option><option>Inglês</option><option>Espanhol</option><option>Francês</option><option>Outro</option></select></div></div>
 <div class="form-row"><div><label>ISRC (auto)</label><input type="text" id="music-isrc" readonly style="font-family:monospace;"></div><div><label>UPC (auto)</label><input type="text" id="music-upc" readonly style="font-family:monospace;"></div></div>
 <div class="form-row"><div><label>Compositores</label><input type="text" id="music-compositores"></div><div><label>Produtor</label><input type="text" id="music-produtor"></div></div>
@@ -555,7 +549,6 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <p>MAM Distribuidora © 2025 | Fundado por Matias Arsénio Manuel</p>
 </footer>
 
-<!-- MODAIS LOGIN/REGISTO -->
 <div id="modal-login" class="modal"><div class="modal-content">
 <button class="modal-close" onclick="closeModal('modal-login')"><i class="fas fa-times"></i></button>
 <h3>ENTRAR</h3>
@@ -695,7 +688,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <h3>Editar Música</h3><input type="hidden" id="edit-music-id">
 <label>Título</label><input type="text" id="edit-music-titulo">
 <label>Artista</label><select id="edit-music-artista"><option value="">-- Escolha --</option></select>
-<label>Género</label><select id="edit-music-estilo"></select>
+<label>Género</label><select id="edit-music-estilo" onchange="atualizarSubgenerosEdit()"></select>
 <label>Sub-Género</label><select id="edit-music-sub-estilo"></select>
 <div class="form-row"><div><label>ISRC</label><input type="text" id="edit-music-isrc"></div><div><label>UPC</label><input type="text" id="edit-music-upc"></div></div>
 <div class="form-row"><div><label>Compositores</label><input type="text" id="edit-music-compositores"></div><div><label>Produtor</label><input type="text" id="edit-music-produtor"></div></div>
@@ -767,92 +760,138 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const CLOUDINARY_CONFIG = { cloudName:'dbjhwnhoq', uploadPreset:'mam_preset' };
 
-/* ==================== EMAILJS ==================== */
-emailjs.init({ publicKey: "vuAVZ5U4IRBZcsIon" });
-const EMAILJS_SERVICE_ID = "service_8zhcg89";
-const EMAILJS_TEMPLATE_ID = "template_confirmacao";
+/* ==================== RESEND (aplicado) ==================== */
+const RESEND_API_KEY = 're_COLA_A_TUA_CHAVE_AQUI'; // <-- substitui pela tua chave do Resend
 
+/* ==================== TRADUÇÕES ==================== */
+const translations = {
+  pt:{
+    subtitle:"O Império da Música em Angola | Distribuição para 150+ Plataformas",
+    nav_home:"Início", nav_plans:"Planos", nav_artists:"Artistas", nav_release:"Lançar",
+    nav_my_music:"Minhas Músicas", nav_wallet:"Carteira", nav_profile:"Perfil",
+    nav_messages:"Mensagens", nav_settings:"Definições", nav_login:"Entrar", nav_logout:"Sair",
+    yes:"Sim", no:"Não", understood:"Entendi", confirm:"Confirmar",
+    start_now:"COMEÇAR AGORA", create_free:"CRIAR CONTA GRÁTIS", distribute_now:"DISTRIBUIR AGORA", learn_more:"SABER MAIS",
+    car1_t:"🎵 O IMPÉRIO DA MÚSICA EM ANGOLA", car1_p:"Distribua a sua música para mais de 150 plataformas digitais: Spotify, Apple Music, TikTok, Instagram, YouTube e muito mais.",
+    car2_t:"💰 100% DOS ROYALTIES SÃO SEUS", car2_p:"Ao contrário de outras distribuidoras, a MAM dá-lhe todos os ganhos. Sem taxas escondidas, sem comissões abusivas.",
+    car3_t:"🌍 CHEGUE AO MUNDO INTEIRO", car3_p:"A sua música em 150+ plataformas globais. Alcance milhões de ouvintes em África, Europa, América e Ásia.",
+    car4_t:"🚀 PADRÃO PROFISSIONAL DDEX ERN 4.3", car4_p:"Usamos o mesmo padrão das grandes gravadoras. ISRC, UPC, DDEX — tudo gerado automaticamente.",
+    last_releases:"Últimos Lançamentos do Canal MAM Distribuidora", official_channel:"Canal Oficial MAM Distribuidora",
+    subscribe_hint:"Subscreva e acompanhe os novos lançamentos dos nossos artistas",
+    login_title:"ENTRAR", email:"Email", password:"Senha", forgot_pass:"Esqueci a senha",
+    register_title:"CRIAR CONTA", full_name:"Nome Completo", birth_date:"Data de Nascimento", phone:"Telefone",
+    confirm_email_hint:"Será enviado um email de confirmação. Só poderá entrar após confirmar.",
+    phone_hint:"Escolha o código do país e escreva apenas o número", confirm_pass:"Confirmar Senha",
+    create_account:"Criar Conta", have_account:"Já tens uma conta na MAM?", login_now:"Entrar agora →",
+    recover_title:"Recuperar Senha", recover_hint:"Enviaremos um link para o seu email. Ao clicar, será redirecionado para criar uma nova senha.", send_link:"Enviar Link",
+    hero_title:"O IMPÉRIO DA MÚSICA EM ANGOLA", hero_sub:"Distribua a sua música para 150+ plataformas globais.",
+    platforms_150:"150+ PLATAFORMAS", platforms_desc:"Spotify, Apple, TikTok...",
+    royalties_100:"100% ROYALTIES", royalties_desc:"Você fica com tudo.", ddex_desc:"Padrão internacional.",
+    hello:"Olá", balance:"Saldo", artists:"Artistas", musicas:"Músicas", total_streams:"Total Streams",
+    feed_title:"Feed Global de Lançamentos", plans_title:"Planos Profissionais", start:"Começar", subscribe:"Assinar",
+    my_artists:"Meus Artistas", new_artist:"+ Novo Artista", release_title:"Lançar Música (DDEX ERN 4.3)",
+    song_title:"Título da Música", artist:"Artista", genre:"Género Principal", subgenre:"Sub-Género",
+    release_date:"Data de lançamento", language:"Idioma da música", composers:"Compositores", producer:"Produtor",
+    feat:"Colaboradores (feat.)", explicit:"Conteúdo explícito?", cover:"Capa da Música", cover_req:"🎨 Exigências:",
+    select_cover:"Selecionar Capa", audio:"Áudio (WAV)", audio_req:"🎧 Exigências:",
+    select_audio:"Selecionar Áudio WAV", uploading:"A carregar áudio...", preparing:"Preparando ficheiro...",
+    tiktok_hint:"Este é o trecho de 1 minuto para TikTok/Reels.", tiktok_info:"O trecho completo será distribuído nas 150+ plataformas.",
+    ddex_hint:"Sistema gera pacote DDEX ERN 4.3.", send_dist:"Enviar para Distribuição",
+    my_music_title:"Minhas Músicas", wallet_title:"Carteira", currency:"Moeda", rate:"Taxa",
+    month_earnings:"Ganhos do mês", total_earnings:"Ganhos totais", min_withdraw:"Saque mínimo: 10.000 Kz.",
+    withdraw:"Levantar Ganhos", profile_title:"Meu Perfil", edit_profile:"Editar Perfil", my_releases:"Meus Lançamentos",
+    messages_title:"Mensagens com a MAM", send:"Enviar", admin_title:"Administração",
+    tab_releases:"Lançamentos", tab_artists:"Artistas", tab_users:"Utilizadores", tab_withdrawals:"Saques",
+    tab_messages:"Mensagens", select_option:"Selecione uma opção.",
+    settings_title:"Definições", tab_profile:"Perfil", tab_password:"Senha", tab_lang:"🌐 Idioma", tab_delete:"Eliminar",
+    country:"País", save:"Guardar", current_pass:"Senha atual", new_pass:"Nova senha", change:"Alterar",
+    lang_choice:"🌐 Escolha o Idioma do Site", lang_hint:"O idioma será aplicado em todo o site imediatamente",
+    apply_lang:"Aplicar Idioma", irreversible:"Ação irreversível.", delete_account:"Eliminar Conta",
+    notifications:"Notificações", reply:"Responder", add_balance:"Adicionar Saldo", value_kz:"Valor (Kz)",
+    reason_opt:"Motivo (opcional)", withdraw_title:"Solicitar Saque",
+    holder_name:"Nome Completo (titular da conta)", method_bank:"Método / Banco", account_num:"Número de Conta",
+    iban_warn:"⚠️ Verifique bem o IBAN.", request:"Solicitar",
+    finalize:"Finalizar Compra", transfer:"Transferência", pay_wallet:"Pagar com Carteira", send_proof:"Enviar Comprovativo",
+    close:"Fechar", add_artist:"Adicionar Artista", choose_photo:"Escolher Foto", artistic_name:"Nome Artístico",
+    main_style:"Estilo Musical Principal", genres_hint:"Mais de 300 géneros musicais", social:"Redes Sociais",
+    biography:"Biografia", edit_artist:"Editar Artista", new_photo:"Nova Foto", name:"Nome", style:"Estilo", update:"Atualizar",
+    edit_music:"Editar Música", new_cover:"Nova Capa", save_changes:"Guardar Alterações",
+    approved:"Aprovada", pending:"Pendente", rejected:"Rejeitada", listeners:"ouvintes", downloads:"downloads"
+  }
+};
+let currentLang = localStorage.getItem('mam_lang') || 'pt';
+
+function aplicarIdioma(lang){
+  currentLang = lang;
+  const t = translations[lang] || translations.pt;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n'); if (!t[k]) return;
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') { el.placeholder = t[k]; return; }
+    const hasIcon = el.querySelector('i, img, svg') !== null;
+    if (hasIcon) {
+      let updated = false;
+      for (const node of el.childNodes) { if (node.nodeType === 3 && node.textContent.trim().length > 0) { node.textContent = ' ' + t[k]; updated = true; break; } }
+      if (!updated) { el.querySelectorAll(':scope > .i18n-text').forEach(s => s.remove()); const span = document.createElement('span'); span.className = 'i18n-text'; span.textContent = ' ' + t[k]; el.appendChild(span); }
+    } else { const span = el.querySelector('span'); if (span) span.textContent = t[k]; else el.textContent = t[k]; }
+  });
+  document.documentElement.lang = lang; localStorage.setItem('mam_lang', lang);
+}
+function setLang(lang){ aplicarIdioma(lang); closeLangMenu(); }
+function mudarIdioma(){ aplicarIdioma(document.getElementById('settings-idioma').value); showAlert('✅ Idioma alterado.'); }
+function toggleLangMenu(){ document.getElementById('lang-menu').classList.toggle('active'); }
+function closeLangMenu(){ document.getElementById('lang-menu').classList.remove('active'); }
+
+/* ==================== ERROS ==================== */
 function traduzirErroFirebase(error) {
   const code = error.code || (error.message ? error.message.match(/\((.*?)\)/) : null);
   const mapa = {
     'auth/wrong-password': 'Senha incorreta. Verifique e tente novamente.',
     'auth/user-not-found': 'Não existe nenhuma conta com este email.',
-    'auth/invalid-email': 'Email inválido.',
-    'auth/user-disabled': 'Conta desativada pelo administrador.',
-    'auth/too-many-requests': 'Muitas tentativas. Tente mais tarde.',
-    'auth/email-already-in-use': 'Este email já está registado.',
-    'auth/weak-password': 'Senha muito fraca (mínimo 6 caracteres).',
-    'auth/invalid-credential': 'Email ou senha incorretos.',
-    'auth/network-request-failed': 'Falha de internet. Verifique a rede.',
-    'auth/requires-recent-login': 'Faça login novamente para continuar.',
-    'permission-denied': 'Permissão negada no Firebase. Verifique as Firestore Rules.',
-    'missing-permissions': 'Falta de permissões no Firebase.'
+    'auth/invalid-email': 'Email inválido.', 'auth/user-disabled': 'Conta desativada pelo administrador.',
+    'auth/too-many-requests': 'Muitas tentativas. Tente mais tarde.', 'auth/email-already-in-use': 'Este email já está registado.',
+    'auth/weak-password': 'Senha muito fraca (mínimo 6 caracteres).', 'auth/invalid-credential': 'Email ou senha incorretos.',
+    'auth/network-request-failed': 'Falha de internet. Verifique a rede.', 'auth/requires-recent-login': 'Faça login novamente para continuar.',
+    'permission-denied': 'Permissão negada no Firebase. Verifique as Firestore Rules.', 'missing-permissions': 'Falta de permissões no Firebase.'
   };
   if (typeof code === 'string') { for (let key in mapa) { if (code.includes(key)) return mapa[key]; } }
   return 'Ocorreu um erro: ' + (error.message || 'Verifique os dados e tente novamente.');
 }
 
-/* ==================== CÓDIGOS TELEFÓNICOS DO MUNDO ==================== */
+/* ==================== CÓDIGOS TELEFÓNICOS ==================== */
 const PHONE_CODES = [
-{code:"(+244)",name:"🇦🇴 Angola (+244)",ex:"937881307"},
-{code:"(+55)",name:"🇧🇷 Brasil (+55)",ex:"11987654321"},
-{code:"(+351)",name:"🇵🇹 Portugal (+351)",ex:"912345678"},
-{code:"(+1)",name:"🇺🇸 EUA/Canadá (+1)",ex:"2025550123"},
-{code:"(+44)",name:"🇬🇧 Reino Unido (+44)",ex:"7911123456"},
-{code:"(+33)",name:"🇫🇷 França (+33)",ex:"612345678"},
-{code:"(+34)",name:"🇪🇸 Espanha (+34)",ex:"612345678"},
-{code:"(+39)",name:"🇮🇹 Itália (+39)",ex:"3123456789"},
-{code:"(+49)",name:"🇩🇪 Alemanha (+49)",ex:"15123456789"},
-{code:"(+31)",name:"🇳🇱 Holanda (+31)",ex:"612345678"},
-{code:"(+32)",name:"🇧🇪 Bélgica (+32)",ex:"470123456"},
-{code:"(+41)",name:"🇨🇭 Suíça (+41)",ex:"791234567"},
-{code:"(+43)",name:"🇦🇹 Áustria (+43)",ex:"6641234567"},
-{code:"(+45)",name:"🇩🇰 Dinamarca (+45)",ex:"20123456"},
-{code:"(+46)",name:"🇸🇪 Suécia (+46)",ex:"701234567"},
-{code:"(+47)",name:"🇳🇴 Noruega (+47)",ex:"41234567"},
-{code:"(+48)",name:"🇵🇱 Polónia (+48)",ex:"512345678"},
-{code:"(+30)",name:"🇬🇷 Grécia (+30)",ex:"6912345678"},
-{code:"(+27)",name:"🇿🇦 África do Sul (+27)",ex:"821234567"},
-{code:"(+258)",name:"🇲🇿 Moçambique (+258)",ex:"841234567"},
-{code:"(+238)",name:"🇨🇻 Cabo Verde (+238)",ex:"9912345"},
-{code:"(+239)",name:"🇸🇹 São Tomé (+239)",ex:"9912345"},
-{code:"(+240)",name:"🇬🇶 Guiné Eq. (+240)",ex:"222123456"},
-{code:"(+245)",name:"🇬🇼 Guiné-Bissau (+245)",ex:"955123456"},
-{code:"(+234)",name:"🇳🇬 Nigéria (+234)",ex:"8031234567"},
-{code:"(+254)",name:"🇰🇪 Quénia (+254)",ex:"712345678"},
-{code:"(+233)",name:"🇬🇭 Gana (+233)",ex:"241234567"},
-{code:"(+20)",name:"🇪🇬 Egito (+20)",ex:"1001234567"},
-{code:"(+212)",name:"🇲🇦 Marrocos (+212)",ex:"612345678"},
-{code:"(+216)",name:"🇹🇳 Tunísia (+216)",ex:"21234567"},
-{code:"(+213)",name:"🇩🇿 Argélia (+213)",ex:"551234567"},
-{code:"(+81)",name:"🇯🇵 Japão (+81)",ex:"9012345678"},
-{code:"(+82)",name:"🇰🇷 Coreia do Sul (+82)",ex:"1012345678"},
-{code:"(+86)",name:"🇨🇳 China (+86)",ex:"13123456789"},
-{code:"(+91)",name:"🇮🇳 Índia (+91)",ex:"9876543210"},
-{code:"(+61)",name:"🇦🇺 Austrália (+61)",ex:"412345678"},
-{code:"(+64)",name:"🇳🇿 Nova Zelândia (+64)",ex:"211234567"},
-{code:"(+65)",name:"🇸🇬 Singapura (+65)",ex:"81234567"},
-{code:"(+60)",name:"🇲🇾 Malásia (+60)",ex:"123456789"},
-{code:"(+66)",name:"🇹🇭 Tailândia (+66)",ex:"812345678"},
-{code:"(+62)",name:"🇮🇩 Indonésia (+62)",ex:"81234567890"},
-{code:"(+63)",name:"🇵🇭 Filipinas (+63)",ex:"9171234567"},
-{code:"(+971)",name:"🇦🇪 EAU (+971)",ex:"501234567"},
-{code:"(+966)",name:"🇸🇦 Arábia Saudita (+966)",ex:"501234567"},
-{code:"(+90)",name:"🇹🇷 Turquia (+90)",ex:"5321234567"},
-{code:"(+972)",name:"🇮🇱 Israel (+972)",ex:"501234567"},
-{code:"(+7)",name:"🇷🇺 Rússia (+7)",ex:"9123456789"},
-{code:"(+52)",name:"🇲🇽 México (+52)",ex:"5512345678"},
-{code:"(+54)",name:"🇦🇷 Argentina (+54)",ex:"91123456789"},
-{code:"(+56)",name:"🇨🇱 Chile (+56)",ex:"912345678"},
-{code:"(+57)",name:"🇨🇴 Colômbia (+57)",ex:"3001234567"},
-{code:"(+51)",name:"🇵🇪 Peru (+51)",ex:"912345678"},
-{code:"(+58)",name:"🇻🇪 Venezuela (+58)",ex:"4121234567"},
-{code:"(+593)",name:"🇪🇨 Equador (+593)",ex:"991234567"}
+{code:"(+244)",name:"🇦🇴 Angola (+244)",ex:"937881307"},{code:"(+55)",name:"🇧🇷 Brasil (+55)",ex:"11987654321"},
+{code:"(+351)",name:"🇵🇹 Portugal (+351)",ex:"912345678"},{code:"(+1)",name:"🇺🇸 EUA/Canadá (+1)",ex:"2025550123"},
+{code:"(+44)",name:"🇬🇧 Reino Unido (+44)",ex:"7911123456"},{code:"(+33)",name:"🇫🇷 França (+33)",ex:"612345678"},
+{code:"(+34)",name:"🇪🇸 Espanha (+34)",ex:"612345678"},{code:"(+39)",name:"🇮🇹 Itália (+39)",ex:"3123456789"},
+{code:"(+49)",name:"🇩🇪 Alemanha (+49)",ex:"15123456789"},{code:"(+31)",name:"🇳🇱 Holanda (+31)",ex:"612345678"},
+{code:"(+32)",name:"🇧🇪 Bélgica (+32)",ex:"470123456"},{code:"(+41)",name:"🇨🇭 Suíça (+41)",ex:"791234567"},
+{code:"(+43)",name:"🇦🇹 Áustria (+43)",ex:"6641234567"},{code:"(+45)",name:"🇩🇰 Dinamarca (+45)",ex:"20123456"},
+{code:"(+46)",name:"🇸🇪 Suécia (+46)",ex:"701234567"},{code:"(+47)",name:"🇳🇴 Noruega (+47)",ex:"41234567"},
+{code:"(+48)",name:"🇵🇱 Polónia (+48)",ex:"512345678"},{code:"(+30)",name:"🇬🇷 Grécia (+30)",ex:"6912345678"},
+{code:"(+27)",name:"🇿🇦 África do Sul (+27)",ex:"821234567"},{code:"(+258)",name:"🇲🇿 Moçambique (+258)",ex:"841234567"},
+{code:"(+238)",name:"🇨🇻 Cabo Verde (+238)",ex:"9912345"},{code:"(+239)",name:"🇸🇹 São Tomé (+239)",ex:"9912345"},
+{code:"(+240)",name:"🇬🇶 Guiné Eq. (+240)",ex:"222123456"},{code:"(+245)",name:"🇬🇼 Guiné-Bissau (+245)",ex:"955123456"},
+{code:"(+234)",name:"🇳🇬 Nigéria (+234)",ex:"8031234567"},{code:"(+254)",name:"🇰🇪 Quénia (+254)",ex:"712345678"},
+{code:"(+233)",name:"🇬🇭 Gana (+233)",ex:"241234567"},{code:"(+20)",name:"🇪🇬 Egito (+20)",ex:"1001234567"},
+{code:"(+212)",name:"🇲🇦 Marrocos (+212)",ex:"612345678"},{code:"(+216)",name:"🇹🇳 Tunísia (+216)",ex:"21234567"},
+{code:"(+213)",name:"🇩🇿 Argélia (+213)",ex:"551234567"},{code:"(+81)",name:"🇯🇵 Japão (+81)",ex:"9012345678"},
+{code:"(+82)",name:"🇰🇷 Coreia do Sul (+82)",ex:"1012345678"},{code:"(+86)",name:"🇨🇳 China (+86)",ex:"13123456789"},
+{code:"(+91)",name:"🇮🇳 Índia (+91)",ex:"9876543210"},{code:"(+61)",name:"🇦🇺 Austrália (+61)",ex:"412345678"},
+{code:"(+64)",name:"🇳🇿 Nova Zelândia (+64)",ex:"211234567"},{code:"(+65)",name:"🇸🇬 Singapura (+65)",ex:"81234567"},
+{code:"(+60)",name:"🇲🇾 Malásia (+60)",ex:"123456789"},{code:"(+66)",name:"🇹🇭 Tailândia (+66)",ex:"812345678"},
+{code:"(+62)",name:"🇮🇩 Indonésia (+62)",ex:"81234567890"},{code:"(+63)",name:"🇵🇭 Filipinas (+63)",ex:"9171234567"},
+{code:"(+971)",name:"🇦🇪 EAU (+971)",ex:"501234567"},{code:"(+966)",name:"🇸🇦 Arábia Saudita (+966)",ex:"501234567"},
+{code:"(+90)",name:"🇹🇷 Turquia (+90)",ex:"5321234567"},{code:"(+972)",name:"🇮🇱 Israel (+972)",ex:"501234567"},
+{code:"(+7)",name:"🇷🇺 Rússia (+7)",ex:"9123456789"},{code:"(+52)",name:"🇲🇽 México (+52)",ex:"5512345678"},
+{code:"(+54)",name:"🇦🇷 Argentina (+54)",ex:"91123456789"},{code:"(+56)",name:"🇨🇱 Chile (+56)",ex:"912345678"},
+{code:"(+57)",name:"🇨🇴 Colômbia (+57)",ex:"3001234567"},{code:"(+51)",name:"🇵🇪 Peru (+51)",ex:"912345678"},
+{code:"(+58)",name:"🇻🇪 Venezuela (+58)",ex:"4121234567"},{code:"(+593)",name:"🇪🇨 Equador (+593)",ex:"991234567"}
 ];
 
 const CURRENCIES = {'AOA':{name:'Kwanza Angolano',symbol:'Kz',rateToKz:1},'USD':{name:'Dólar Americano',symbol:'$',rateToKz:912},'EUR':{name:'Euro',symbol:'€',rateToKz:990},'BRL':{name:'Real Brasileiro',symbol:'R$',rateToKz:165},'GBP':{name:'Libra',symbol:'£',rateToKz:1150}};
 const COUNTRIES = ['Angola','Brasil','Portugal','EUA','Reino Unido','França','Espanha','África do Sul','Moçambique','Cabo Verde','Alemanha','Itália','Japão','Austrália','Nigéria','Egito','Outro'];
 
+/* ==================== GÉNEROS (mais estilos até Trap) ==================== */
 const musicGenres = {
 "Afrobeat":["Afrobeat Clássico","Afrofusion","Afropop","Highlife","Afro Soul","Afro Gospel"],
 "Amapiano":["Amapiano","Piano","Bass Amapiano","Deep Amapiano","Soulful Amapiano"],
@@ -863,7 +902,8 @@ const musicGenres = {
 "Soukous":["Soukous","Ndombolo","Rumba Congolesa"],
 "Marrabenta":["Marrabenta","Marrabenta Moderno"],
 "Hip Hop":["Trap","Old School","Drill","Conscious Hip Hop","Gangsta Rap","Rap Melódico","Boom Bap"],
-"Rap":["Rap Consciente","Rap Gangsta","Rap Melódico","Rap Português","Rap Angolano"],
+"Trap":["Trap Clássico","Trap Melódico","Trap Latino","Drill","Phonk","Hybrid Trap"],
+"Rap":["Rap Consciente","Rap Gangsta","Rap Melódico","Rap Português","Rap Angolano","Rap UK","Rap Francês"],
 "Pop":["Pop Rock","Dance Pop","Synth-pop","Indie Pop","Electropop","K-Pop","J-Pop","Pop Latino","City Pop"],
 "Rock":["Rock Clássico","Hard Rock","Punk Rock","Alternativo","Grunge","Indie Rock","Rock Progressivo"],
 "Metal":["Heavy Metal","Thrash Metal","Death Metal","Metalcore","Power Metal"],
@@ -1054,23 +1094,44 @@ function goToSlide(n){ const s = document.querySelectorAll('#carousel .carousel-
 function goToSlideIn(n){ const s = document.querySelectorAll('#carousel-in .carousel-slide'), d = document.querySelectorAll('#carousel-dots-in span'); if (!s.length) return; s.forEach(x => x.classList.remove('active')); d.forEach(x => x.classList.remove('active')); carouselIndexIn = n % s.length; s[carouselIndexIn].classList.add('active'); d[carouselIndexIn].classList.add('active'); }
 function startCarousel(){ if (carouselTimer) clearInterval(carouselTimer); carouselTimer = setInterval(() => { goToSlide(carouselIndex+1); goToSlideIn(carouselIndexIn+1); }, 5000); }
 
-/* ==================== CÓDIGO 6 DÍGITOS (SÓ EMAIL) ==================== */
+/* ==================== CÓDIGO 6 DÍGITOS (RESEND) ==================== */
 function gerarCodigo6(){ return String(Math.floor(100000 + Math.random() * 900000)); }
 
 async function enviarCodigoEmail(destino, codigo, nome) {
-  const agora = new Date().toLocaleTimeString('pt-PT', {hour:'2-digit',minute:'2-digit'});
   try {
-    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-      to_email: destino,
-      email: destino,
-      code: codigo,
-      name: nome || 'Utilizador',
-      time: agora,
-      message: `O seu Código de Confirmação MAM Distribuidora é: ${codigo}. Este código é válido por 10 minutos.`
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: 'MAM Distribuidora <onboarding@resend.dev>',
+        to: [destino],
+        subject: `Teu Código MAM é ${codigo}`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h2 style="color: #d4af37;">MAM Distribuidora</h2>
+            <p>Olá ${nome || 'Utilizador'},</p>
+            <p>O teu código de confirmação é:</p>
+            <h1 style="font-size: 36px; letter-spacing: 8px; color: #d4af37;">${codigo}</h1>
+            <p>Este código é válido por 10 minutos. Não o partilhes com ninguém.</p>
+            <p>Se não foste tu a pedir este código, ignora este email.</p>
+            <hr>
+            <p style="color: #888; font-size: 12px;">MAM Distribuidora (Matias Arsénio Manuel)</p>
+          </div>
+        `
+      })
     });
+
+    if (!response.ok) {
+      const err = await response.text();
+      console.error('Resend error:', err);
+      return false;
+    }
     return true;
-  } catch(e) {
-    console.warn('EmailJS erro:', e);
+  } catch (e) {
+    console.error('Fetch error:', e);
     return false;
   }
 }
@@ -1078,19 +1139,10 @@ async function enviarCodigoEmail(destino, codigo, nome) {
 async function iniciarConfirmacao6({ target, userCred, acao, userData: ud, nome }) {
   const codigo = gerarCodigo6();
   codigoPendente = { codigo, target, userCred, acao, userData: ud };
-
-  try {
-    await db.collection('codigos_confirmacao').add({ target, codigo, criadoEm: new Date(), usado: false });
-  } catch(e){ console.warn(e); }
-
+  try { await db.collection('codigos_confirmacao').add({ target, codigo, criadoEm: new Date(), usado: false }); } catch(e){ console.warn(e); }
   const ok = await enviarCodigoEmail(target, codigo, nome);
-  if (!ok) {
-    showAlert('⚠️ Não foi possível enviar o email do código. Verifique a configuração do EmailJS (Gmail reconectado e template correto).');
-  }
-
-  closeModal('modal-login');
-  closeModal('modal-registro');
-
+  if (!ok) showAlert('⚠️ Não foi possível enviar o email do código. Verifique a chave do Resend.');
+  closeModal('modal-login'); closeModal('modal-registro');
   document.getElementById('codigo-info').innerHTML = `Foi enviado um código de confirmação ao <strong>email</strong>:<br><strong>${esc(target)}</strong>.<br><br>Introduza os 6 dígitos abaixo.`;
   document.getElementById('codigo-target').value = target;
   document.getElementById('codigo-input').value = '';
@@ -1102,11 +1154,8 @@ async function validarCodigo6() {
   const input = document.getElementById('codigo-input').value.trim();
   if (input.length !== 6) { showAlert('❌ Introduza os 6 dígitos.'); return; }
   if (input !== codigoPendente.codigo) { showAlert('❌ Código inválido. Verifique o email e tente novamente.'); return; }
-  // válido
-  closeModal('modal-codigo');
-  aguardandoConfirmacao = false;
-  const acao = codigoPendente.acao;
-  const cred = codigoPendente.userCred;
+  closeModal('modal-codigo'); aguardandoConfirmacao = false;
+  const acao = codigoPendente.acao; const cred = codigoPendente.userCred;
   if (acao === 'login') finalizarLoginAposCodigo(cred);
   else if (acao === 'registro') finalizarRegistroAposCodigo(cred, codigoPendente.userData);
 }
@@ -1226,7 +1275,7 @@ async function setupUI(){
 async function handleLogout(){ await auth.signOut(); if (notifUnsubscribe) { notifUnsubscribe(); notifUnsubscribe = null; } if (chatUserUnsubscribe) { chatUserUnsubscribe(); chatUserUnsubscribe = null; } location.reload(); }
 function openStaffPanel(){ showSection('admin', null); }
 
-/* ==================== SELECTS E TELEFONE ==================== */
+/* ==================== SELECTS E SUBGÉNEROS ==================== */
 function carregarSelects(){
   const phoneOpts = PHONE_CODES.map(c => `<option value="${c.code}" data-ex="${c.ex}">${c.name}</option>`).join('');
   ['reg-phone-code','settings-phone-code'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = phoneOpts; });
@@ -1237,10 +1286,6 @@ function carregarSelects(){
   const cs = document.getElementById('currency-select'); if (cs) { cs.innerHTML = curOpts; cs.value = currentCurrency; }
   const genreOpts = Object.keys(musicGenres).map(g => `<option value="${g}">${g}</option>`).join('');
   ['music-estilo','artist-style','edit-artist-style','edit-music-estilo'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = '<option value="">-- Escolha --</option>' + genreOpts; });
-  const ms = document.getElementById('music-estilo');
-  if (ms) ms.addEventListener('change', () => { const subs = musicGenres[ms.value] || []; document.getElementById('music-sub-estilo').innerHTML = '<option value="">-- Escolha --</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join(''); });
-  const ems = document.getElementById('edit-music-estilo');
-  if (ems) ems.addEventListener('change', () => { const subs = musicGenres[ems.value] || []; document.getElementById('edit-music-sub-estilo').innerHTML = '<option value="">-- Escolha --</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join(''); });
   if (currentUser) {
     db.collection('artists').where('userId','==',currentUser.uid).get().then(snap => { const sel = document.getElementById('music-artista-select'); if (!sel) return; if (!snap.empty) sel.innerHTML = '<option value="">-- Escolha --</option>' + snap.docs.map(d => `<option value="${d.id}">${esc(d.data().nome)}</option>`).join(''); }).catch(()=>{});
     db.collection('artists').limit(200).get().then(snap => { const sel = document.getElementById('edit-music-artista'); if (!sel) return; sel.innerHTML = '<option value="">-- Escolha --</option>' + snap.docs.map(d => `<option value="${d.id}">${esc(d.data().nome)}</option>`).join(''); }).catch(()=>{});
@@ -1248,18 +1293,24 @@ function carregarSelects(){
   updateWalletDisplay();
 }
 
+function atualizarSubgeneros(){
+  const ms = document.getElementById('music-estilo');
+  const subs = musicGenres[ms.value] || [];
+  document.getElementById('music-sub-estilo').innerHTML = subs.length ? '<option value="">-- Escolha --</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join('') : '<option value="">-- Escolha o género primeiro --</option>';
+}
+
+function atualizarSubgenerosEdit(){
+  const ems = document.getElementById('edit-music-estilo');
+  const subs = musicGenres[ems.value] || [];
+  document.getElementById('edit-music-sub-estilo').innerHTML = subs.length ? '<option value="">-- Escolha --</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join('') : '<option value="">-- Escolha o género primeiro --</option>';
+}
+
 function atualizarExemploTelefone(prefixo){
-  const sel = document.getElementById(prefixo+'-phone-code');
-  const inp = document.getElementById(prefixo+'-telefone');
+  const sel = document.getElementById(prefixo+'-phone-code'); const inp = document.getElementById(prefixo+'-telefone');
   if (!sel || !inp) return;
-  const opt = sel.options[sel.selectedIndex];
-  const ex = opt ? (opt.getAttribute('data-ex') || '937881307') : '937881307';
-  const code = sel.value || '(+244)';
+  const opt = sel.options[sel.selectedIndex]; const ex = opt ? (opt.getAttribute('data-ex') || '937881307') : '937881307'; const code = sel.value || '(+244)';
   inp.placeholder = ex;
-  if (prefixo === 'reg') {
-    const ajuda = document.getElementById('reg-telefone-ajuda');
-    if (ajuda) ajuda.innerText = `País selecionado: ${opt ? opt.text : ''} — escreva apenas o número. Ex: ${code} ${ex}`;
-  }
+  if (prefixo === 'reg') { const ajuda = document.getElementById('reg-telefone-ajuda'); if (ajuda) ajuda.innerText = `País selecionado: ${opt ? opt.text : ''} — escreva apenas o número. Ex: ${code} ${ex}`; }
 }
 
 function updateWalletDisplay(){
@@ -1275,12 +1326,8 @@ function updateWalletDisplay(){
 }
 
 /* ==================== FEEDS / HOME / ARTISTAS / EQUIPA ==================== */
-function renderArtistFeedHTML(docId, a){
-  return `<div class="artist-card-feed" onclick="abrirDetalheArtista('${docId}')"><img src="${esc(a.fotoUrl||'images/logo-mam.jpg')}"><h4>${esc(a.nome)} ${verifiedIcon(a.verificado)}</h4><p>${esc(a.estilo||'')}</p></div>`;
-}
-function renderMusicFeedHTML(docId, m){
-  return `<div class="music-card-compact" onclick="abrirDetalheMusica('${docId}')"><span class="stream-badge">${Number(m.streams||0).toLocaleString('pt-AO')}</span><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}"><h4>${esc(m.titulo)}</h4><p>${esc(m.artistaNome||'')}</p></div>`;
-}
+function renderArtistFeedHTML(docId, a){ return `<div class="artist-card-feed" onclick="abrirDetalheArtista('${docId}')"><img src="${esc(a.fotoUrl||'images/logo-mam.jpg')}"><h4>${esc(a.nome)} ${verifiedIcon(a.verificado)}</h4><p>${esc(a.estilo||'')}</p></div>`; }
+function renderMusicFeedHTML(docId, m){ return `<div class="music-card-compact" onclick="abrirDetalheMusica('${docId}')"><span class="stream-badge">${Number(m.streams||0).toLocaleString('pt-AO')}</span><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}"><h4>${esc(m.titulo)}</h4><p>${esc(m.artistaNome||'')}</p></div>`; }
 
 async function loadHome(){
   if (!currentUser || !userData) return;
@@ -1292,24 +1339,14 @@ async function loadHome(){
   if (isStaff()) { const b = document.getElementById('admin-pro-max-indicator'); if (b) { b.style.display = 'inline-block'; b.innerText = (userData.cargo || userData.role || 'ADMIN').toUpperCase(); } }
   try {
     const [arts, musics] = await Promise.all([db.collection('artists').where('userId','==',currentUser.uid).get(), db.collection('musics').where('userId','==',currentUser.uid).get()]);
-    document.getElementById('stat-artistas-count').innerText = arts.size;
-    document.getElementById('stat-musicas-count').innerText = musics.size;
-    let total = 0; musics.forEach(d => total += Number(d.data().streams||0));
-    document.getElementById('stat-total-streams').innerText = total.toLocaleString('pt-AO');
+    document.getElementById('stat-artistas-count').innerText = arts.size; document.getElementById('stat-musicas-count').innerText = musics.size;
+    let total = 0; musics.forEach(d => total += Number(d.data().streams||0)); document.getElementById('stat-total-streams').innerText = total.toLocaleString('pt-AO');
     const musicFeed = await db.collection('musics').where('status','==','aprovada').limit(20).get().catch(()=>null);
-    const mf = document.getElementById('feed-container');
-    if (mf) mf.innerHTML = musicFeed && !musicFeed.empty ? musicFeed.docs.map(d => renderMusicFeedHTML(d.id, d.data())).join('') : '<p style="color:var(--gray);">Sem lançamentos ainda.</p>';
+    const mf = document.getElementById('feed-container'); if (mf) mf.innerHTML = musicFeed && !musicFeed.empty ? musicFeed.docs.map(d => renderMusicFeedHTML(d.id, d.data())).join('') : '<p style="color:var(--gray);">Sem lançamentos ainda.</p>';
     const artistsFeed = await db.collection('artists').limit(30).get().catch(()=>null);
     const af = document.getElementById('artists-feed-container'); const vf = document.getElementById('verified-artists-container');
-    if (artistsFeed && !artistsFeed.empty) {
-      const all = artistsFeed.docs.map(d => ({id:d.id, ...d.data()}));
-      const verified = all.filter(a => a.verificado === true);
-      if (af) af.innerHTML = all.map(a => renderArtistFeedHTML(a.id, a)).join('');
-      if (vf) vf.innerHTML = verified.length ? verified.map(a => renderArtistFeedHTML(a.id, a)).join('') : '<p style="color:var(--gray);font-size:.8rem;">Nenhum artista verificado ainda.</p>';
-    } else {
-      if (af) af.innerHTML = '<p style="color:var(--gray);">Sem artistas ainda.</p>';
-      if (vf) vf.innerHTML = '<p style="color:var(--gray);">Sem artistas verificados.</p>';
-    }
+    if (artistsFeed && !artistsFeed.empty) { const all = artistsFeed.docs.map(d => ({id:d.id, ...d.data()})); const verified = all.filter(a => a.verificado === true); if (af) af.innerHTML = all.map(a => renderArtistFeedHTML(a.id, a)).join(''); if (vf) vf.innerHTML = verified.length ? verified.map(a => renderArtistFeedHTML(a.id, a)).join('') : '<p style="color:var(--gray);font-size:.8rem;">Nenhum artista verificado ainda.</p>'; }
+    else { if (af) af.innerHTML = '<p style="color:var(--gray);">Sem artistas ainda.</p>'; if (vf) vf.innerHTML = '<p style="color:var(--gray);">Sem artistas verificados.</p>'; }
     loadPublicFeed();
   } catch(e){ console.warn(e); }
 }
@@ -1317,150 +1354,37 @@ async function loadHome(){
 async function loadPublicFeed(){
   try {
     const [musicFeed, artistsFeed] = await Promise.all([db.collection('musics').where('status','==','aprovada').limit(15).get().catch(()=>null), db.collection('artists').limit(25).get().catch(()=>null)]);
-    const mf = document.getElementById('feed-container-public');
-    if (mf) mf.innerHTML = musicFeed && !musicFeed.empty ? musicFeed.docs.map(d => renderMusicFeedHTML(d.id, d.data())).join('') : '<p style="color:var(--gray);">Sem lançamentos.</p>';
+    const mf = document.getElementById('feed-container-public'); if (mf) mf.innerHTML = musicFeed && !musicFeed.empty ? musicFeed.docs.map(d => renderMusicFeedHTML(d.id, d.data())).join('') : '<p style="color:var(--gray);">Sem lançamentos.</p>';
     const af = document.getElementById('artists-feed-public'); const vf = document.getElementById('verified-artists-public');
-    if (artistsFeed && !artistsFeed.empty) {
-      const all = artistsFeed.docs.map(d => ({id:d.id, ...d.data()}));
-      const verified = all.filter(a => a.verificado === true);
-      if (af) af.innerHTML = all.map(a => renderArtistFeedHTML(a.id, a)).join('');
-      if (vf) vf.innerHTML = verified.length ? verified.map(a => renderArtistFeedHTML(a.id, a)).join('') : '<p style="color:var(--gray);">Sem artistas verificados.</p>';
-    } else {
-      if (af) af.innerHTML = '<p style="color:var(--gray);">Sem artistas.</p>';
-      if (vf) vf.innerHTML = '<p style="color:var(--gray);">Sem artistas verificados.</p>';
-    }
+    if (artistsFeed && !artistsFeed.empty) { const all = artistsFeed.docs.map(d => ({id:d.id, ...d.data()})); const verified = all.filter(a => a.verificado === true); if (af) af.innerHTML = all.map(a => renderArtistFeedHTML(a.id, a)).join(''); if (vf) vf.innerHTML = verified.length ? verified.map(a => renderArtistFeedHTML(a.id, a)).join('') : '<p style="color:var(--gray);">Sem artistas verificados.</p>'; }
+    else { if (af) af.innerHTML = '<p style="color:var(--gray);">Sem artistas.</p>'; if (vf) vf.innerHTML = '<p style="color:var(--gray);">Sem artistas verificados.</p>'; }
   } catch(e){}
 }
 
 async function renderTeam(){
   const c = document.getElementById('team-container'); if (!c) return; let membros = [];
-  try {
-    const snap = await db.collection('users').where('inTeam','==',true).limit(50).get();
-    snap.forEach(d => { const u = d.data(); if (u.eliminado) return;
-      if (u.cargo || ['admin','admin_adjunto','suporte','marketing','label'].includes(u.role) || u.email === 'mamfilhos29@gmail.com')
-        membros.push({ nome: u.nome || 'Membro MAM', cargo: u.cargo || (u.role === 'admin' ? 'C.E.O / Fundador' : u.role), foto: u.fotoPerfil || 'images/logo-mam.jpg', email: u.email || '' });
-    });
-  } catch(e){ console.warn(e); }
+  try { const snap = await db.collection('users').where('inTeam','==',true).limit(50).get(); snap.forEach(d => { const u = d.data(); if (u.eliminado) return; if (u.cargo || ['admin','admin_adjunto','suporte','marketing','label'].includes(u.role) || u.email === 'mamfilhos29@gmail.com') membros.push({ nome: u.nome || 'Membro MAM', cargo: u.cargo || (u.role === 'admin' ? 'C.E.O / Fundador' : u.role), foto: u.fotoPerfil || 'images/logo-mam.jpg', email: u.email || '' }); }); } catch(e){ console.warn(e); }
   if (!membros.some(m => m.email === 'mamfilhos29@gmail.com')) membros.unshift({ nome: 'Matias Arsénio Manuel', cargo: 'C.E.O / Fundador', foto: 'images/logo-mam.jpg', email: 'mamfilhos29@gmail.com' });
-  // MAM IA como perfil da equipa (não botão)
   if (!membros.some(m => m.nome === mamIaData.nome)) membros.push({ nome: mamIaData.nome, cargo: 'Assistente IA', foto: mamIaData.foto, email: 'mam-ia@mam.ao' });
-  c.innerHTML = membros.map(m => {
-    const isIA = m.cargo === 'Assistente IA';
-    return `<div class="team-card" onclick="${isIA ? 'openMamIaChat()' : `abrirDetalheEquipa('${esc(m.nome)}','${esc(m.cargo)}','${esc(m.foto)}','${esc(m.email)}')`}"><img src="${esc(m.foto)}" onerror="this.src='images/logo-mam.jpg'"><h4>${esc(m.nome)}</h4><span>${esc(m.cargo)}</span></div>`;
-  }).join('');
+  c.innerHTML = membros.map(m => { const isIA = m.cargo === 'Assistente IA'; return `<div class="team-card" onclick="${isIA ? 'openMamIaChat()' : `abrirDetalheEquipa('${esc(m.nome)}','${esc(m.cargo)}','${esc(m.foto)}','${esc(m.email)}')`}"><img src="${esc(m.foto)}" onerror="this.src='images/logo-mam.jpg'"><h4>${esc(m.nome)}</h4><span>${esc(m.cargo)}</span></div>`; }).join('');
 }
 function abrirDetalheEquipa(nome, cargo, foto, email){ document.getElementById('team-modal-img').src = foto; document.getElementById('team-modal-name').innerText = nome; document.getElementById('team-modal-role').innerText = cargo; document.getElementById('team-modal-email').innerText = email; openModal('modal-team-details'); }
 
-/* ==================== RESTO DO CÓDIGO (CRUD, SONORA, CLOUDINARY, LANÇAMENTO, ETC.) ==================== */
-async function loadArtistas(){
-  const c = document.getElementById('artistas-container'); if (!c) return; c.innerHTML = '<p style="color:var(--gray);">A carregar...</p>';
-  try {
-    const snap = await db.collection('artists').where('userId','==',currentUser.uid).get();
-    if (snap.empty) { c.innerHTML = '<p style="color:var(--gray);">Ainda não tem artistas. Clique em "+ Novo Artista".</p>'; return; }
-    c.innerHTML = snap.docs.map(d => { const a = d.data();
-      const status = a.suspenso ? '<span class="status-pill status-suspended">Suspenso</span>' : '<span class="status-pill status-active">Ativo</span>';
-      const oficial = a.oficial ? '<span class="oficial-badge">OFICIAL</span>' : '';
-      return `<div class="list-item"><img src="${esc(a.fotoUrl||'images/logo-mam.jpg')}" onclick="abrirDetalheArtista('${d.id}')" style="cursor:pointer;"><div class="list-info"><h4>${esc(a.nome)} ${verifiedIcon(a.verificado)} ${oficial} ${status}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(a.estilo||'')}${a.bio?' • '+esc(a.bio.slice(0,60)):''}</p></div><div class="list-actions"><button class="btn btn-small btn-sec" onclick="abrirDetalheArtista('${d.id}')"><i class="fas fa-eye"></i></button><button class="btn btn-small btn-sec" onclick="editarArtista('${d.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small btn-danger" onclick="eliminarArtista('${d.id}')"><i class="fas fa-trash"></i></button></div></div>`;
-    }).join('');
-  } catch(e){ c.innerHTML = '<p style="color:var(--danger);">Erro ao carregar.</p>'; }
-}
-function openAddArtistModal(){
-  ['artist-name','artist-style','artist-spotify','artist-apple','artist-instagram','artist-tiktok','artist-facebook','artist-bio'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
-  const ap = document.getElementById('artist-photo-preview'); if (ap) ap.src = 'images/logo-mam.jpg';
-  pendingArtistPhotoFile = null; openModal('addArtistModal');
-}
-async function salvarArtista(){
-  if (window.isSavingArtist) return; window.isSavingArtist = true;
-  const nome = document.getElementById('artist-name').value.trim(); if (!nome) { showAlert('Insira o nome artístico.'); window.isSavingArtist=false; return; }
-  showLoading(true);
-  try {
-    let fotoUrl = null; if (pendingArtistPhotoFile) fotoUrl = await uploadToCloudinary(pendingArtistPhotoFile, 'image');
-    await db.collection('artists').add({ userId: currentUser.uid, userEmail: currentUser.email, nome, estilo: document.getElementById('artist-style').value, spotify: document.getElementById('artist-spotify').value, apple: document.getElementById('artist-apple').value, instagram: document.getElementById('artist-instagram').value, tiktok: document.getElementById('artist-tiktok').value, facebook: document.getElementById('artist-facebook').value, bio: document.getElementById('artist-bio').value, fotoUrl: fotoUrl || 'images/logo-mam.jpg', oficial: false, suspenso: false, verificado: false, seguidores: 0, createdAt: new Date() });
-    closeModal('addArtistModal'); showAlert('✅ Artista criado!'); await loadArtistas(); carregarSelects();
-  } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); window.isSavingArtist = false; }
-}
-async function editarArtista(id){
-  try { const doc = await db.collection('artists').doc(id).get(); if (!doc.exists) return; const a = doc.data();
-    document.getElementById('edit-artist-id').value = id; document.getElementById('edit-artist-name').value = a.nome || '';
-    document.getElementById('edit-artist-style').value = a.estilo || ''; document.getElementById('edit-artist-spotify').value = a.spotify || '';
-    document.getElementById('edit-artist-apple').value = a.apple || ''; document.getElementById('edit-artist-instagram').value = a.instagram || '';
-    document.getElementById('edit-artist-tiktok').value = a.tiktok || ''; document.getElementById('edit-artist-facebook').value = a.facebook || '';
-    document.getElementById('edit-artist-bio').value = a.bio || ''; document.getElementById('edit-artist-photo-preview').src = a.fotoUrl || 'images/logo-mam.jpg';
-    pendingEditArtistPhotoFile = null; openModal('editArtistModal');
-  } catch(e){ showAlert(traduzirErroFirebase(e)); }
-}
-async function salvarEdicaoArtista(){
-  const id = document.getElementById('edit-artist-id').value; if (!id) return; showLoading(true);
-  try {
-    const upd = { nome: document.getElementById('edit-artist-name').value, estilo: document.getElementById('edit-artist-style').value, spotify: document.getElementById('edit-artist-spotify').value, apple: document.getElementById('edit-artist-apple').value, instagram: document.getElementById('edit-artist-instagram').value, tiktok: document.getElementById('edit-artist-tiktok').value, facebook: document.getElementById('edit-artist-facebook').value, bio: document.getElementById('edit-artist-bio').value, updatedAt: new Date() };
-    if (pendingEditArtistPhotoFile) upd.fotoUrl = await uploadToCloudinary(pendingEditArtistPhotoFile, 'image');
-    await db.collection('artists').doc(id).update(upd); closeModal('editArtistModal'); showAlert('✅ Atualizado!'); await loadArtistas();
-  } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); }
-}
-function eliminarArtista(id){
-  confirmAction('Eliminar este artista definitivamente?', async r => {
-    if (!r) return; showLoading(true);
-    try { await db.collection('artists').doc(id).delete(); showAlert('✅ Artista eliminado.'); await loadArtistas(); carregarSelects(); if (isStaff()) { const a = document.querySelector('.admin-tab-btn.active'); adminTab(a ? a.dataset.tab : 'artists', a); } }
-    catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); }
-  });
-}
+/* ==================== CRUD ARTISTAS / SONORA / CLOUDINARY / ISRC / UPC / DDEX ==================== */
+async function loadArtistas(){ const c = document.getElementById('artistas-container'); if (!c) return; c.innerHTML = '<p style="color:var(--gray);">A carregar...</p>'; try { const snap = await db.collection('artists').where('userId','==',currentUser.uid).get(); if (snap.empty) { c.innerHTML = '<p style="color:var(--gray);">Ainda não tem artistas. Clique em "+ Novo Artista".</p>'; return; } c.innerHTML = snap.docs.map(d => { const a = d.data(); const status = a.suspenso ? '<span class="status-pill status-suspended">Suspenso</span>' : '<span class="status-pill status-active">Ativo</span>'; const oficial = a.oficial ? '<span class="oficial-badge">OFICIAL</span>' : ''; return `<div class="list-item"><img src="${esc(a.fotoUrl||'images/logo-mam.jpg')}" onclick="abrirDetalheArtista('${d.id}')" style="cursor:pointer;"><div class="list-info"><h4>${esc(a.nome)} ${verifiedIcon(a.verificado)} ${oficial} ${status}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(a.estilo||'')}${a.bio?' • '+esc(a.bio.slice(0,60)):''}</p></div><div class="list-actions"><button class="btn btn-small btn-sec" onclick="abrirDetalheArtista('${d.id}')"><i class="fas fa-eye"></i></button><button class="btn btn-small btn-sec" onclick="editarArtista('${d.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small btn-danger" onclick="eliminarArtista('${d.id}')"><i class="fas fa-trash"></i></button></div></div>`; }).join(''); } catch(e){ c.innerHTML = '<p style="color:var(--danger);">Erro ao carregar.</p>'; } }
+function openAddArtistModal(){ ['artist-name','artist-style','artist-spotify','artist-apple','artist-instagram','artist-tiktok','artist-facebook','artist-bio'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; }); const ap = document.getElementById('artist-photo-preview'); if (ap) ap.src = 'images/logo-mam.jpg'; pendingArtistPhotoFile = null; openModal('addArtistModal'); }
+async function salvarArtista(){ if (window.isSavingArtist) return; window.isSavingArtist = true; const nome = document.getElementById('artist-name').value.trim(); if (!nome) { showAlert('Insira o nome artístico.'); window.isSavingArtist=false; return; } showLoading(true); try { let fotoUrl = null; if (pendingArtistPhotoFile) fotoUrl = await uploadToCloudinary(pendingArtistPhotoFile, 'image'); await db.collection('artists').add({ userId: currentUser.uid, userEmail: currentUser.email, nome, estilo: document.getElementById('artist-style').value, spotify: document.getElementById('artist-spotify').value, apple: document.getElementById('artist-apple').value, instagram: document.getElementById('artist-instagram').value, tiktok: document.getElementById('artist-tiktok').value, facebook: document.getElementById('artist-facebook').value, bio: document.getElementById('artist-bio').value, fotoUrl: fotoUrl || 'images/logo-mam.jpg', oficial: false, suspenso: false, verificado: false, seguidores: 0, createdAt: new Date() }); closeModal('addArtistModal'); showAlert('✅ Artista criado!'); await loadArtistas(); carregarSelects(); } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); window.isSavingArtist = false; } }
+async function editarArtista(id){ try { const doc = await db.collection('artists').doc(id).get(); if (!doc.exists) return; const a = doc.data(); document.getElementById('edit-artist-id').value = id; document.getElementById('edit-artist-name').value = a.nome || ''; document.getElementById('edit-artist-style').value = a.estilo || ''; document.getElementById('edit-artist-spotify').value = a.spotify || ''; document.getElementById('edit-artist-apple').value = a.apple || ''; document.getElementById('edit-artist-instagram').value = a.instagram || ''; document.getElementById('edit-artist-tiktok').value = a.tiktok || ''; document.getElementById('edit-artist-facebook').value = a.facebook || ''; document.getElementById('edit-artist-bio').value = a.bio || ''; document.getElementById('edit-artist-photo-preview').src = a.fotoUrl || 'images/logo-mam.jpg'; pendingEditArtistPhotoFile = null; openModal('editArtistModal'); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
+async function salvarEdicaoArtista(){ const id = document.getElementById('edit-artist-id').value; if (!id) return; showLoading(true); try { const upd = { nome: document.getElementById('edit-artist-name').value, estilo: document.getElementById('edit-artist-style').value, spotify: document.getElementById('edit-artist-spotify').value, apple: document.getElementById('edit-artist-apple').value, instagram: document.getElementById('edit-artist-instagram').value, tiktok: document.getElementById('edit-artist-tiktok').value, facebook: document.getElementById('edit-artist-facebook').value, bio: document.getElementById('edit-artist-bio').value, updatedAt: new Date() }; if (pendingEditArtistPhotoFile) upd.fotoUrl = await uploadToCloudinary(pendingEditArtistPhotoFile, 'image'); await db.collection('artists').doc(id).update(upd); closeModal('editArtistModal'); showAlert('✅ Atualizado!'); await loadArtistas(); } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); } }
+function eliminarArtista(id){ confirmAction('Eliminar este artista definitivamente?', async r => { if (!r) return; showLoading(true); try { await db.collection('artists').doc(id).delete(); showAlert('✅ Artista eliminado.'); await loadArtistas(); carregarSelects(); if (isStaff()) { const a = document.querySelector('.admin-tab-btn.active'); adminTab(a ? a.dataset.tab : 'artists', a); } } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); } }); }
 
-async function abrirDetalheArtista(id){
-  try {
-    const doc = await db.collection('artists').doc(id).get(); if (!doc.exists) return; const a = doc.data(); currentArtistModalId = id;
-    document.getElementById('artist-hero-img').src = a.fotoUrl || 'images/logo-mam.jpg';
-    document.getElementById('artist-hero-name').innerText = a.nome || 'Artista';
-    document.getElementById('artist-hero-verified').style.display = a.verificado ? 'inline-flex' : 'none';
-    document.getElementById('artist-hero-bio').innerText = `${a.bio || ''} ${a.estilo ? '• ' + a.estilo : ''}`;
-    document.getElementById('artist-followers').innerText = a.seguidores || 0;
-    let soc = '';
-    if (a.instagram) soc += `<a href="${esc(a.instagram)}" target="_blank"><i class="fab fa-instagram"></i></a>`;
-    if (a.spotify) soc += `<a href="${esc(a.spotify)}" target="_blank"><i class="fab fa-spotify"></i></a>`;
-    if (a.apple) soc += `<a href="${esc(a.apple)}" target="_blank"><i class="fab fa-apple"></i></a>`;
-    if (a.tiktok) soc += `<a href="${esc(a.tiktok)}" target="_blank"><i class="fab fa-tiktok"></i></a>`;
-    document.getElementById('artist-hero-socials').innerHTML = soc || '<a href="https://wa.me/244937881307" target="_blank"><i class="fab fa-whatsapp"></i></a>';
-    const mSnap = await db.collection('musics').where('artistaId','==',id).limit(10).get().catch(()=>null);
-    const tracksEl = document.getElementById('artist-hero-tracks');
-    if (mSnap && !mSnap.empty) { tracksEl.innerHTML = mSnap.docs.map(d => { const m = d.data(); return `<div class="list-item" style="cursor:pointer;" onclick="closeModal('modal-artist-details');abrirDetalheMusica('${d.id}')"><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}"><div class="list-info"><h4>${esc(m.titulo)}</h4><p style="color:#888;font-size:.75rem;">${esc(m.estilo||'')} • ${m.streams||0} streams</p></div><button class="btn-play-circle" style="width:36px;height:36px;"><i class="fas fa-play"></i></button></div>`; }).join(''); }
-    else tracksEl.innerHTML = '<p style="color:#888;font-size:.85rem;">Sem músicas publicadas.</p>';
-    openModal('modal-artist-details');
-  } catch(e){ showAlert(traduzirErroFirebase(e)); }
-}
+async function abrirDetalheArtista(id){ try { const doc = await db.collection('artists').doc(id).get(); if (!doc.exists) return; const a = doc.data(); currentArtistModalId = id; document.getElementById('artist-hero-img').src = a.fotoUrl || 'images/logo-mam.jpg'; document.getElementById('artist-hero-name').innerText = a.nome || 'Artista'; document.getElementById('artist-hero-verified').style.display = a.verificado ? 'inline-flex' : 'none'; document.getElementById('artist-hero-bio').innerText = `${a.bio || ''} ${a.estilo ? '• ' + a.estilo : ''}`; document.getElementById('artist-followers').innerText = a.seguidores || 0; let soc = ''; if (a.instagram) soc += `<a href="${esc(a.instagram)}" target="_blank"><i class="fab fa-instagram"></i></a>`; if (a.spotify) soc += `<a href="${esc(a.spotify)}" target="_blank"><i class="fab fa-spotify"></i></a>`; if (a.apple) soc += `<a href="${esc(a.apple)}" target="_blank"><i class="fab fa-apple"></i></a>`; if (a.tiktok) soc += `<a href="${esc(a.tiktok)}" target="_blank"><i class="fab fa-tiktok"></i></a>`; document.getElementById('artist-hero-socials').innerHTML = soc || '<a href="https://wa.me/244937881307" target="_blank"><i class="fab fa-whatsapp"></i></a>'; const mSnap = await db.collection('musics').where('artistaId','==',id).limit(10).get().catch(()=>null); const tracksEl = document.getElementById('artist-hero-tracks'); if (mSnap && !mSnap.empty) { tracksEl.innerHTML = mSnap.docs.map(d => { const m = d.data(); return `<div class="list-item" style="cursor:pointer;" onclick="closeModal('modal-artist-details');abrirDetalheMusica('${d.id}')"><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}"><div class="list-info"><h4>${esc(m.titulo)}</h4><p style="color:#888;font-size:.75rem;">${esc(m.estilo||'')} • ${m.streams||0} streams</p></div><button class="btn-play-circle" style="width:36px;height:36px;"><i class="fas fa-play"></i></button></div>`; }).join(''); } else tracksEl.innerHTML = '<p style="color:#888;font-size:.85rem;">Sem músicas publicadas.</p>'; openModal('modal-artist-details'); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 function toggleFollowArtist(){ const btn = document.getElementById('artist-hero-follow'); if (!btn) return; btn.classList.toggle('following'); btn.innerText = btn.classList.contains('following') ? 'Following' : 'Follow'; }
-async function abrirDetalheMusica(id){
-  try {
-    const doc = await db.collection('musics').doc(id).get(); if (!doc.exists) return; const m = doc.data(); currentMusicModalId = id;
-    document.getElementById('modal-music-cover').src = m.capaUrl || 'images/logo-mam.jpg';
-    document.getElementById('modal-music-artist').innerText = m.artistaNome || '';
-    document.getElementById('modal-music-title').innerText = m.titulo || '';
-    document.getElementById('modal-music-genre').innerText = `${m.estilo || 'Música'} • ${(m.dataLancamento||'').slice(0,4) || new Date().getFullYear()}`;
-    document.getElementById('modal-music-streams').innerText = m.streams || 0;
-    document.getElementById('modal-music-downloads').innerText = m.downloads || 0;
-    document.getElementById('modal-music-isrc').innerText = m.isrc || '—';
-    document.getElementById('modal-music-upc').innerText = m.upc || '—';
-    document.getElementById('modal-music-date').innerText = m.dataLancamento || '';
-    document.getElementById('modal-artist-mini-name').innerText = m.artistaNome || 'Artista';
-    if (m.artistaId) { db.collection('artists').doc(m.artistaId).get().then(ad => { if (ad.exists) document.getElementById('modal-artist-mini-img').src = ad.data().fotoUrl || 'images/logo-mam.jpg'; }).catch(()=>{}); }
-    const bars = document.getElementById('wave-bars'); let bh = ''; for (let i=0;i<48;i++){ const h = 15 + Math.floor(Math.random()*85); bh += `<span style="height:${h}%"></span>`; } bars.innerHTML = bh;
-    const audio = document.getElementById('modal-music-audio'); audio.src = m.audioUrl || '';
-    audio.ontimeupdate = () => { const cur = audio.currentTime || 0; const dur = audio.duration || 210; const pct = Math.min(100, (cur/dur)*100); const mm = String(Math.floor(cur/60)).padStart(2,'0'); const ss = String(Math.floor(cur%60)).padStart(2,'0'); document.getElementById('audio-cur').innerText = `${mm}:${ss}`; const spans = bars.querySelectorAll('span'); const playedIdx = Math.floor((pct/100)*spans.length); spans.forEach((sp, idx) => sp.classList.toggle('played', idx <= playedIdx)); };
-    openModal('modal-music-details');
-    db.collection('musics').doc(id).update({ouvintes: firebase.firestore.FieldValue.increment(1)}).catch(()=>{});
-  } catch(e){ showAlert(traduzirErroFirebase(e)); }
-}
+async function abrirDetalheMusica(id){ try { const doc = await db.collection('musics').doc(id).get(); if (!doc.exists) return; const m = doc.data(); currentMusicModalId = id; document.getElementById('modal-music-cover').src = m.capaUrl || 'images/logo-mam.jpg'; document.getElementById('modal-music-artist').innerText = m.artistaNome || ''; document.getElementById('modal-music-title').innerText = m.titulo || ''; document.getElementById('modal-music-genre').innerText = `${m.estilo || 'Música'} • ${(m.dataLancamento||'').slice(0,4) || new Date().getFullYear()}`; document.getElementById('modal-music-streams').innerText = m.streams || 0; document.getElementById('modal-music-downloads').innerText = m.downloads || 0; document.getElementById('modal-music-isrc').innerText = m.isrc || '—'; document.getElementById('modal-music-upc').innerText = m.upc || '—'; document.getElementById('modal-music-date').innerText = m.dataLancamento || ''; document.getElementById('modal-artist-mini-name').innerText = m.artistaNome || 'Artista'; if (m.artistaId) { db.collection('artists').doc(m.artistaId).get().then(ad => { if (ad.exists) document.getElementById('modal-artist-mini-img').src = ad.data().fotoUrl || 'images/logo-mam.jpg'; }).catch(()=>{}); } const bars = document.getElementById('wave-bars'); let bh = ''; for (let i=0;i<48;i++){ const h = 15 + Math.floor(Math.random()*85); bh += `<span style="height:${h}%"></span>`; } bars.innerHTML = bh; const audio = document.getElementById('modal-music-audio'); audio.src = m.audioUrl || ''; audio.ontimeupdate = () => { const cur = audio.currentTime || 0; const dur = audio.duration || 210; const pct = Math.min(100, (cur/dur)*100); const mm = String(Math.floor(cur/60)).padStart(2,'0'); const ss = String(Math.floor(cur%60)).padStart(2,'0'); document.getElementById('audio-cur').innerText = `${mm}:${ss}`; const spans = bars.querySelectorAll('span'); const playedIdx = Math.floor((pct/100)*spans.length); spans.forEach((sp, idx) => sp.classList.toggle('played', idx <= playedIdx)); }; openModal('modal-music-details'); db.collection('musics').doc(id).update({ouvintes: firebase.firestore.FieldValue.increment(1)}).catch(()=>{}); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 function toggleModalAudio(){ const a = document.getElementById('modal-music-audio'); if (!a || !a.src) { showAlert('Áudio não disponível.'); return; } if (a.paused) a.play(); else a.pause(); }
 function seguirArtistaFromMusic(){ showAlert('✅ A seguir este artista!'); }
 
-/* ==================== CLOUDINARY ==================== */
-function uploadToCloudinary(file, resourceType, onProgress){
-  return new Promise((resolve, reject) => {
-    const formData = new FormData(); formData.append('file', file); formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
-    const xhr = new XMLHttpRequest(); xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/${resourceType}/upload`);
-    xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded/e.total*100)); };
-    xhr.onload = () => { try { const r = JSON.parse(xhr.responseText); if (xhr.status === 200 && r.secure_url) resolve(r.secure_url); else reject(new Error(r.error?.message || 'Falha no upload')); } catch(e){ reject(e); } };
-    xhr.onerror = () => reject(new Error('Erro de rede')); xhr.send(formData);
-  });
-}
+function uploadToCloudinary(file, resourceType, onProgress){ return new Promise((resolve, reject) => { const formData = new FormData(); formData.append('file', file); formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset); const xhr = new XMLHttpRequest(); xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/${resourceType}/upload`); xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded/e.total*100)); }; xhr.onload = () => { try { const r = JSON.parse(xhr.responseText); if (xhr.status === 200 && r.secure_url) resolve(r.secure_url); else reject(new Error(r.error?.message || 'Falha no upload')); } catch(e){ reject(e); } }; xhr.onerror = () => reject(new Error('Erro de rede')); xhr.send(formData); }); }
 function initUpload(){
   const capaBtn = document.getElementById('upload-capa-btn'); const capaFile = document.getElementById('music-capa-file');
   if (capaBtn && capaFile) { capaBtn.onclick = () => capaFile.click(); capaFile.onchange = e => { const f = e.target.files[0]; if (!f) return; if (!/image\/(jpeg|png)/.test(f.type)) { showAlert('Use JPG ou PNG.'); return; } if (f.size > 20*1024*1024) { showAlert('Máx 20MB.'); return; } pendingCoverFile = f; const reader = new FileReader(); reader.onload = ev => { document.getElementById('capa-preview').style.display = 'block'; document.getElementById('capa-preview-img').src = ev.target.result; document.getElementById('capa-status').innerText = '✓ Capa selecionada (' + f.name + ')'; }; reader.readAsDataURL(f); }; }
@@ -1474,14 +1398,12 @@ function initUpload(){
   const miaF = document.getElementById('mam-ia-foto-file'); if (miaF) miaF.onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => document.getElementById('mam-ia-foto-preview').src = ev.target.result; r.readAsDataURL(f); };
 }
 
-/* ==================== ISRC / UPC / DDEX ==================== */
 async function gerarCodigosLancamento(){ try { const isrc = await getNextISRC(); const upc = await getNextUPC(); const i = document.getElementById('music-isrc'); if (i) i.value = isrc; const u = document.getElementById('music-upc'); if (u) u.value = upc; } catch(e){ console.warn(e); } }
 async function getNextISRC(){ const ano = new Date().getFullYear().toString().slice(-2); try { const r = await db.runTransaction(async t => { const ref = db.collection('isrc_counter').doc('global'); const d = await t.get(ref); if (!d.exists) { t.set(ref, {counter:1}); return 1; } const n = (d.data().counter||0)+1; t.update(ref, {counter:n}); return n; }); return `AOMAM${ano}${String(r).padStart(5,'0')}`; } catch(e) { return `AOMAM${ano}${String(Date.now()).slice(-5)}`; } }
 function calcUPC(c){ let s = 0; for (let i=0;i<11;i++){ const d = parseInt(c[i]); s += (i%2===0)?d*3:d; } return c + ((10-(s%10))%10); }
 async function getNextUPC(){ try { const r = await db.runTransaction(async t => { const ref = db.collection('upc_counter').doc('global'); const d = await t.get(ref); if (!d.exists) { t.set(ref, {counter:1}); return 1; } const n = (d.data().counter||0)+1; t.update(ref, {counter:n}); return n; }); return calcUPC(('789'+String(Date.now()).slice(-4)+String(r).padStart(4,'0')).slice(0,11)); } catch(e) { return calcUPC(('789'+String(Date.now()).slice(-8)).slice(0,11)); } }
 function gerarDDEX(r, a){ const m = 'MAM-'+Date.now(); return `<?xml version="1.0" encoding="UTF-8"?><ern:NewReleaseMessage xmlns:ern="http://ddex.net/xml/ern/43" MessageId="${m}" MessageSchemaVersionId="ern/43"><MessageHeader><MessageId>${m}</MessageId><MessageSender><PartyId>PA-DPIDA-2025-MAM</PartyId><PartyName><FullName>MAM Distribuidora</FullName></PartyName></MessageSender><MessageCreatedDateTime>${new Date().toISOString()}</MessageCreatedDateTime></MessageHeader><ResourceList><SoundRecording><ResourceReference>A1</ResourceReference><ISRC>${r.isrc}</ISRC><DisplayTitle><TitleText>${esc(r.titulo)}</TitleText></DisplayTitle></SoundRecording></ResourceList><ReleaseList><Release><ReleaseId><ICPN>${r.upc}</ICPN></ReleaseId><ReleaseType>Single</ReleaseType><DisplayTitle><TitleText>${esc(r.titulo)}</TitleText></DisplayTitle><DisplayArtist><PartyName><FullName>${esc(a? a.nome : '')}</FullName></PartyName><ArtistRole>MainArtist</ArtistRole></DisplayArtist><ReleaseDate>${r.dataLancamento}</ReleaseDate></Release></ReleaseList></ern:NewReleaseMessage>`; }
 
-/* ==================== NOTIFICAÇÕES ==================== */
 function carregarNotificacoes(){ if (!currentUser) return; if (notifUnsubscribe) notifUnsubscribe(); notifUnsubscribe = db.collection('notifications').where('userId','==',currentUser.uid).limit(50).onSnapshot(snap => { todasNotificacoes = []; snap.forEach(d => todasNotificacoes.push({id:d.id,...d.data()})); todasNotificacoes.sort((a,b) => { const ta = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0; const tb = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0; return tb-ta; }); atualizarBadge(); renderNotificacoes(); }, err => console.warn(err)); }
 function atualizarBadge(){ const n = todasNotificacoes.filter(x => !x.lida).length; const b = document.getElementById('notif-badge'); if (!b) return; if (n>0) { b.style.display='inline-block'; b.innerText=n; } else b.style.display='none'; }
 function renderNotificacoes(){ const l = document.getElementById('notif-list'); if (!l) return; if (!todasNotificacoes.length) { l.innerHTML = '<p style="color:var(--gray);text-align:center;">Sem notificações</p>'; return; } l.innerHTML = todasNotificacoes.map(n => `<div class="notif-item ${n.lida?'lida':''}" onclick="marcarNotificacaoLida('${n.id}')"><div style="color:var(--gold);font-weight:bold;">${esc(n.titulo||'')}</div><div style="color:var(--gray);font-size:.8rem;">${esc(n.mensagem||'')}</div></div>`).join(''); }
@@ -1491,7 +1413,7 @@ window.marcarNotificacaoLida = async function(id){ try { await db.collection('no
 async function enviarNotificacao(uid, titulo, mensagem){ try { await db.collection('notifications').add({userId:uid,titulo,mensagem,lida:false,createdAt:new Date()}); } catch(e){ console.warn(e); } }
 async function notificarAdmins(titulo, mensagem){ try { const admins = await db.collection('users').where('role','in',['admin','admin_adjunto','suporte','marketing','label']).get(); const jobs = []; admins.forEach(a => jobs.push(db.collection('notifications').add({userId:a.id,titulo,mensagem,lida:false,createdAt:new Date()}))); await Promise.all(jobs); } catch(e){ console.warn(e); } }
 
-/* ==================== MAM IA (respostas resumidas e contextuais) ==================== */
+/* ==================== MAM IA ==================== */
 async function carregarMamIA(){ try { const doc = await db.collection('config').doc('mam_ia').get(); if (doc.exists) mamIaData = { ...mamIaData, ...doc.data() }; } catch(e){} }
 async function salvarMamIA(){ if (!isCEO()) { showAlert('Apenas o C.E.O pode editar a MAM IA.'); return; } const nome = document.getElementById('mam-ia-nome').value.trim() || 'MAM IA'; const boas = document.getElementById('mam-ia-boas').value.trim() || 'Olá! Sou a MAM IA.'; let foto = mamIaData.foto; const ff = document.getElementById('mam-ia-foto-file'); if (ff && ff.files[0]) foto = await uploadToCloudinary(ff.files[0], 'image'); try { await db.collection('config').doc('mam_ia').set({nome, boasVindas: boas, foto}, {merge:true}); mamIaData = {nome, boasVindas: boas, foto}; showAlert('✅ MAM IA atualizada.'); renderTeam(); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 function openMamIaChat(){ openModal('modal-chat-ia'); const box = document.getElementById('chat-ia-box'); box.innerHTML = `<div class="chat-msg admin"><div class="who">${esc(mamIaData.nome)}</div>${esc(mamIaData.boasVindas)}</div>`; }
@@ -1582,20 +1504,12 @@ async function salvarConfiguracoesPerfil(){ showLoading(true); try { const upd =
 async function alterarSenha(){ const atual = document.getElementById('settings-senha-atual').value; const nova = document.getElementById('settings-senha-nova').value; const conf = document.getElementById('settings-senha-confirm').value; if (!atual || !nova || !conf) { showAlert('Preencha tudo.'); return; } if (nova !== conf) { showAlert('Não coincidem.'); return; } if (nova.length < 6) { showAlert('Mínimo 6 caracteres.'); return; } try { const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, atual); await currentUser.reauthenticateWithCredential(cred); await currentUser.updatePassword(nova); showAlert('✅ Senha alterada.'); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 function confirmarEliminarConta(){ if (isCEO()) { showAlert('A eliminação da conta C.E.O exige verificação de identidade.'); return; } confirmAction('Eliminar conta permanentemente?', async r => { if (!r) return; try { await db.collection('users').doc(currentUser.uid).delete(); await currentUser.delete(); location.reload(); } catch(e){ showAlert(traduzirErroFirebase(e)); } }); }
 
-/* ==================== MENSAGENS ADM (CHAT PRIVADO ISOLADO) ==================== */
 async function loadUserChat(){
   if (!currentUser) return;
   const title = document.getElementById('msg-section-title'); const box = document.getElementById('chat-user-box');
   const inputWrap = document.getElementById('user-chat-input-wrap'); const adminWrap = document.getElementById('admin-inbox-wrap');
-  if (isStaff()) {
-    if (title) title.innerText = 'Caixa de Entrada ADM — Mensagens dos Utilizadores';
-    box.style.display = 'none'; inputWrap.style.display = 'none'; adminWrap.style.display = 'block';
-    document.getElementById('admin-inbox-chat').style.display = 'none';
-    document.getElementById('admin-inbox-list').style.display = 'flex';
-    renderAdminInboxInMessages(); return;
-  }
-  if (title) title.innerText = 'Mensagens com a MAM Distribuidora';
-  box.style.display = 'block'; inputWrap.style.display = 'block'; adminWrap.style.display = 'none';
+  if (isStaff()) { if (title) title.innerText = 'Caixa de Entrada ADM — Mensagens dos Utilizadores'; box.style.display = 'none'; inputWrap.style.display = 'none'; adminWrap.style.display = 'block'; document.getElementById('admin-inbox-chat').style.display = 'none'; document.getElementById('admin-inbox-list').style.display = 'flex'; renderAdminInboxInMessages(); return; }
+  if (title) title.innerText = 'Mensagens com a MAM Distribuidora'; box.style.display = 'block'; inputWrap.style.display = 'block'; adminWrap.style.display = 'none';
   box.innerHTML = '<p style="color:var(--gray);text-align:center;">A carregar...</p>';
   if (chatUserUnsubscribe) chatUserUnsubscribe();
   chatUserUnsubscribe = db.collection('messages').where('userId','==',currentUser.uid).orderBy('createdAt','asc').onSnapshot(snap => {
@@ -1605,57 +1519,23 @@ async function loadUserChat(){
   }, err => { box.innerHTML = '<p style="color:var(--danger);">Erro ao carregar mensagens.</p>'; });
 }
 async function enviarMensagemUser(){ if (isStaff()) { showAlert('Como ADM, responda na Caixa de Entrada Geral.'); return; } const input = document.getElementById('chat-user-input'); const txt = input.value.trim(); if (!txt) return; try { await db.collection('messages').add({ userId: currentUser.uid, userName: userData.nome || currentUser.email, userEmail: currentUser.email, from: 'user', texto: txt, createdAt: new Date(), lida: false }); input.value = ''; await notificarAdmins('📩 Nova mensagem de utilizador', `${userData.nome}: ${txt.slice(0,80)}`); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
-async function renderAdminInboxInMessages(){
-  const listEl = document.getElementById('admin-inbox-list'); if (!listEl) return; listEl.innerHTML = '<p style="color:var(--gray);">A carregar conversas...</p>';
-  try { const snap = await db.collection('messages').orderBy('createdAt','desc').limit(150).get(); const grouped = {};
-    snap.forEach(d => { const m = d.data(); if (!m.userId) return; if (!grouped[m.userId]) grouped[m.userId] = { nome: m.userName || 'Utilizador', email: m.userEmail || '', last: m }; });
-    const entries = Object.entries(grouped);
-    if (!entries.length) { listEl.innerHTML = '<p style="color:var(--gray);">Sem mensagens de utilizadores.</p>'; return; }
-    listEl.innerHTML = entries.map(([uid, g]) => `<div class="list-item" style="cursor:pointer;" onclick="abrirChatAdminInline('${uid}','${esc(g.nome)}')"><div class="list-info"><h4>${esc(g.nome)}</h4><p style="color:#888;font-size:.8rem;">${esc(g.email)} — ${esc((g.last.texto||'').slice(0,70))}</p></div><button class="btn btn-small">Abrir / Responder</button></div>`).join('');
-  } catch(e){ listEl.innerHTML = '<p style="color:var(--danger);">Erro: '+esc(e.message)+'</p>'; }
-}
-async function abrirChatAdminInline(uid, nome){
-  currentAdminChatUserId = uid;
-  document.getElementById('admin-inbox-list').style.display = 'none';
-  document.getElementById('admin-inbox-chat').style.display = 'block';
-  document.getElementById('admin-inbox-chat-title').innerText = 'Chat Privado com ' + nome;
-  document.getElementById('mensagem-user-id').value = uid; document.getElementById('mensagem-texto').value = '';
-  if (chatAdminUnsubscribe) chatAdminUnsubscribe();
-  const box = document.getElementById('admin-chat-box'); box.innerHTML = '<p style="color:var(--gray);text-align:center;">A carregar...</p>';
-  chatAdminUnsubscribe = db.collection('messages').where('userId','==',uid).orderBy('createdAt','asc').onSnapshot(snap => {
-    box.innerHTML = snap.docs.map(d => { const m = d.data(); const cls = m.from === 'admin' ? 'admin' : 'user'; const who = m.from === 'admin' ? 'ADM / MAM' : (m.userName || 'Utilizador'); return `<div class="chat-msg ${cls}"><div class="who">${esc(who)}</div>${esc(m.texto)}</div>`; }).join('');
-    box.scrollTop = box.scrollHeight;
-  });
-}
+async function renderAdminInboxInMessages(){ const listEl = document.getElementById('admin-inbox-list'); if (!listEl) return; listEl.innerHTML = '<p style="color:var(--gray);">A carregar conversas...</p>'; try { const snap = await db.collection('messages').orderBy('createdAt','desc').limit(150).get(); const grouped = {}; snap.forEach(d => { const m = d.data(); if (!m.userId) return; if (!grouped[m.userId]) grouped[m.userId] = { nome: m.userName || 'Utilizador', email: m.userEmail || '', last: m }; }); const entries = Object.entries(grouped); if (!entries.length) { listEl.innerHTML = '<p style="color:var(--gray);">Sem mensagens de utilizadores.</p>'; return; } listEl.innerHTML = entries.map(([uid, g]) => `<div class="list-item" style="cursor:pointer;" onclick="abrirChatAdminInline('${uid}','${esc(g.nome)}')"><div class="list-info"><h4>${esc(g.nome)}</h4><p style="color:#888;font-size:.8rem;">${esc(g.email)} — ${esc((g.last.texto||'').slice(0,70))}</p></div><button class="btn btn-small">Abrir / Responder</button></div>`).join(''); } catch(e){ listEl.innerHTML = '<p style="color:var(--danger);">Erro: '+esc(e.message)+'</p>'; } }
+async function abrirChatAdminInline(uid, nome){ currentAdminChatUserId = uid; document.getElementById('admin-inbox-list').style.display = 'none'; document.getElementById('admin-inbox-chat').style.display = 'block'; document.getElementById('admin-inbox-chat-title').innerText = 'Chat Privado com ' + nome; document.getElementById('mensagem-user-id').value = uid; document.getElementById('mensagem-texto').value = ''; if (chatAdminUnsubscribe) chatAdminUnsubscribe(); const box = document.getElementById('admin-chat-box'); box.innerHTML = '<p style="color:var(--gray);text-align:center;">A carregar...</p>'; chatAdminUnsubscribe = db.collection('messages').where('userId','==',uid).orderBy('createdAt','asc').onSnapshot(snap => { box.innerHTML = snap.docs.map(d => { const m = d.data(); const cls = m.from === 'admin' ? 'admin' : 'user'; const who = m.from === 'admin' ? 'ADM / MAM' : (m.userName || 'Utilizador'); return `<div class="chat-msg ${cls}"><div class="who">${esc(who)}</div>${esc(m.texto)}</div>`; }).join(''); box.scrollTop = box.scrollHeight; }); }
 function fecharChatAdminInline(){ if (chatAdminUnsubscribe) { chatAdminUnsubscribe(); chatAdminUnsubscribe = null; } document.getElementById('admin-inbox-chat').style.display = 'none'; document.getElementById('admin-inbox-list').style.display = 'flex'; }
 async function enviarRespostaAdmin(){ const uid = document.getElementById('mensagem-user-id').value; const txt = document.getElementById('mensagem-texto').value.trim(); if (!uid || !txt) return; try { await db.collection('messages').add({ userId: uid, from: 'admin', adminName: userData?.nome || 'MAM Distribuidora', texto: txt, createdAt: new Date(), lida: false }); await enviarNotificacao(uid, '📩 Nova mensagem da MAM Distribuidora', txt.slice(0,80)); document.getElementById('mensagem-texto').value = ''; } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 
-/* ==================== ADMIN ==================== */
 async function adminTab(tab, btn){
   document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active');
   const c = document.getElementById('admin-content'); c.innerHTML = '<p style="color:var(--gray);">A carregar...</p>';
   try {
-    if (tab === 'releases') {
-      const snap = await db.collection('musics').orderBy('createdAt','desc').limit(50).get(); if (snap.empty) { c.innerHTML = '<p>Sem lançamentos.</p>'; return; }
-      c.innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="list-item"><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}" onclick="abrirDetalheMusica('${d.id}')" style="cursor:pointer;"><div class="list-info"><h4>${esc(m.titulo)} — ${esc(m.artistaNome)}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(m.status)} • ${esc(m.userEmail)} • ${m.streams||0} streams</p></div><div class="list-actions">${m.status === 'pendente' ? `<button class="btn btn-small btn-success" onclick="aprovarMusica('${d.id}')">Aprovar</button><button class="btn btn-small btn-danger" onclick="rejeitarMusica('${d.id}')">Rejeitar</button>` : ''}<button class="btn btn-small btn-info" onclick="abrirModalStreams('${d.id}','${esc(m.titulo)}')">Streams (+/-)</button><button class="btn btn-small btn-sec" onclick="verDDEX('${d.id}')">DDEX</button><button class="btn btn-small btn-sec" onclick="editarMusica('${d.id}')">Editar</button><button class="btn btn-small btn-danger" onclick="eliminarMusicaAdmin('${d.id}')"><i class="fas fa-trash"></i></button></div></div>`; }).join('');
-    } else if (tab === 'artists') {
-      const snap = await db.collection('artists').limit(200).get(); c.innerHTML = snap.empty ? '<p>Sem artistas.</p>' : snap.docs.map(d => { const a = d.data(); return `<div class="list-item"><img src="${esc(a.fotoUrl||'images/logo-mam.jpg')}"><div class="list-info"><h4>${esc(a.nome)} ${verifiedIcon(a.verificado)} ${a.oficial?'<span class="oficial-badge">OFICIAL</span>':''} ${a.suspenso?'<span class="status-pill status-suspended">Suspenso</span>':''}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(a.estilo||'')} • ${esc(a.userEmail||a.userId)}</p></div><div class="list-actions"><button class="btn btn-small btn-info" onclick="toggleVerificarArtista('${d.id}',${!!a.verificado})">${a.verificado?'Remover Verificação':'Verificar'}</button><button class="btn btn-small btn-sec" onclick="abrirUnir('${d.id}','${esc(a.nome)}')">Unir Perfil</button><button class="btn btn-small ${a.oficial?'btn-danger':'btn-success'}" onclick="toggleOficialArtista('${d.id}',${!!a.oficial})">${a.oficial?'Não Oficial':'Oficial'}</button><button class="btn btn-small btn-sec" onclick="abrirDetalheArtista('${d.id}')">Ver Perfil</button><button class="btn btn-small btn-danger" onclick="abrirSuspender('${d.id}','${esc(a.nome)}','artist')">Suspender</button><button class="btn btn-small btn-danger" onclick="eliminarArtista('${d.id}')">Eliminar</button></div></div>`; }).join('');
-    } else if (tab === 'users') {
-      const snap = await db.collection('users').limit(200).get(); c.innerHTML = snap.empty ? '<p>Sem utilizadores.</p>' : snap.docs.map(d => { const u = d.data(); const isC = u.email === 'mamfilhos29@gmail.com';
-        return `<div class="list-item"><div class="list-info"><h4>${esc(u.nome)} ${verifiedIcon(u.verificado)} ${isC?'<span class="oficial-badge">C.E.O / FUNDADOR</span>':''}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(u.email)} • Plano: ${esc(u.plano||'free')} • Cargo: ${esc(u.cargo||u.role||'user')} • Saldo: ${fmtKz(u.saldo||0)}</p></div><div class="list-actions"><button class="btn btn-small btn-info" onclick="abrirMudarPlano('${d.id}','${esc(u.nome)}')">Remover Cota / Plano</button><button class="btn btn-small btn-success" onclick="abrirAddSaldo('${d.id}','${esc(u.nome)}')">+ Saldo</button><button class="btn btn-small btn-sec" onclick="abrirAtribuirArtista('${d.id}')">+ Artista / Perfil</button><button class="btn btn-small btn-info" onclick="toggleVerificarUser('${d.id}',${!!u.verificado})">${u.verificado?'Remover Verif.':'Verificar'}</button>${isC ? `<button class="btn btn-small btn-danger" onclick="iniciarAcaoCEOSensivel('suspender','${d.id}','${esc(u.nome)}')">Suspender</button><button class="btn btn-small btn-danger" onclick="iniciarAcaoCEOSensivel('eliminar','${d.id}','${esc(u.email)}')">Eliminar Conta</button>` : `<button class="btn btn-small btn-danger" onclick="abrirSuspender('${d.id}','${esc(u.nome)}','user')">Suspender</button>${isCEO() ? `<button class="btn btn-small btn-sec" onclick="abrirCargo('${d.id}','${esc(u.nome)}')">Adicionar Cargo</button><button class="btn btn-small btn-danger" onclick="eliminarContaCEO('${d.id}','${esc(u.email)}')">Eliminar Conta</button>` : ''}`}</div></div>`; }).join('');
-    } else if (tab === 'withdrawals') {
-      const snap = await db.collection('withdrawals').orderBy('createdAt','desc').limit(50).get(); c.innerHTML = snap.empty ? '<p>Sem saques.</p>' : snap.docs.map(d => { const w = d.data(); return `<div class="list-item"><div class="list-info"><h4>${fmtKz(w.valor)} — ${esc(w.nome)}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(w.metodo)} • ${esc(w.conta)} • ${esc(w.status)}</p></div><div class="list-actions">${w.status === 'pendente' ? `<button class="btn btn-small btn-success" onclick="aprovarSaque('${d.id}')">Aprovar</button><button class="btn btn-small btn-danger" onclick="rejeitarSaque('${d.id}')">Rejeitar</button>` : ''}</div></div>`; }).join('');
-    } else if (tab === 'messages') {
-      const snap = await db.collection('messages').orderBy('createdAt','desc').limit(150).get(); const grouped = {};
-      snap.forEach(d => { const m = d.data(); if (!grouped[m.userId]) grouped[m.userId] = {nome:m.userName,email:m.userEmail,last:m}; });
-      const list = Object.entries(grouped); c.innerHTML = list.length ? list.map(([uid,g]) => `<div class="list-item"><div class="list-info"><h4>${esc(g.nome)}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(g.email)} — ${esc(g.last.texto?.slice(0,60)||'')}</p></div><div class="list-actions"><button class="btn btn-small" onclick="abrirChatAdmin('${uid}','${esc(g.nome)}')">Abrir</button></div></div>`).join('') : '<p>Sem mensagens.</p>';
-    } else if (tab === 'streams') {
-      const snap = await db.collection('musics').orderBy('streams','desc').limit(30).get().catch(()=>null); c.innerHTML = snap && !snap.empty ? snap.docs.map(d => { const m = d.data(); return `<div class="list-item"><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}"><div class="list-info"><h4>${esc(m.titulo)} — ${esc(m.artistaNome)}</h4><p style="color:var(--gray);font-size:.8rem;">${m.streams||0} streams</p></div><div class="list-actions"><button class="btn btn-small btn-info" onclick="abrirModalStreams('${d.id}','${esc(m.titulo)}')">+/- Streams</button></div></div>`; }).join('') : '<p>Sem dados.</p>';
-    } else if (tab === 'mam_ia') {
-      await carregarMamIA();
-      c.innerHTML = `<div class="card"><h3>MAM IA — Perfil da Equipa</h3><div style="text-align:center;"><img id="mam-ia-foto-preview" src="${esc(mamIaData.foto)}" style="width:100px;height:100px;border-radius:50%;border:3px solid var(--gold);object-fit:cover;"><br><button class="btn btn-small btn-sec" onclick="document.getElementById('mam-ia-foto-file').click()">Alterar Foto</button><input type="file" id="mam-ia-foto-file" accept="image/*" style="display:none;"></div><label>Nome</label><input type="text" id="mam-ia-nome" value="${esc(mamIaData.nome)}"><label>Boas-vindas</label><textarea id="mam-ia-boas" rows="2">${esc(mamIaData.boasVindas)}</textarea><button class="btn btn-success" onclick="salvarMamIA()">Guardar</button></div>`;
-      const mf = document.getElementById('mam-ia-foto-file'); if (mf) mf.onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => document.getElementById('mam-ia-foto-preview').src = ev.target.result; r.readAsDataURL(f); };
-    } else if (tab === 'manual') { c.innerHTML = `<div class="card"><h3>Manual PDF</h3><button class="btn" onclick="gerarManualPDF()">Gerar Manual Completo PDF</button></div>`; }
+    if (tab === 'releases') { const snap = await db.collection('musics').orderBy('createdAt','desc').limit(50).get(); if (snap.empty) { c.innerHTML = '<p>Sem lançamentos.</p>'; return; } c.innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="list-item"><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}" onclick="abrirDetalheMusica('${d.id}')" style="cursor:pointer;"><div class="list-info"><h4>${esc(m.titulo)} — ${esc(m.artistaNome)}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(m.status)} • ${esc(m.userEmail)} • ${m.streams||0} streams</p></div><div class="list-actions">${m.status === 'pendente' ? `<button class="btn btn-small btn-success" onclick="aprovarMusica('${d.id}')">Aprovar</button><button class="btn btn-small btn-danger" onclick="rejeitarMusica('${d.id}')">Rejeitar</button>` : ''}<button class="btn btn-small btn-info" onclick="abrirModalStreams('${d.id}','${esc(m.titulo)}')">Streams (+/-)</button><button class="btn btn-small btn-sec" onclick="verDDEX('${d.id}')">DDEX</button><button class="btn btn-small btn-sec" onclick="editarMusica('${d.id}')">Editar</button><button class="btn btn-small btn-danger" onclick="eliminarMusicaAdmin('${d.id}')"><i class="fas fa-trash"></i></button></div></div>`; }).join(''); }
+    else if (tab === 'artists') { const snap = await db.collection('artists').limit(200).get(); c.innerHTML = snap.empty ? '<p>Sem artistas.</p>' : snap.docs.map(d => { const a = d.data(); return `<div class="list-item"><img src="${esc(a.fotoUrl||'images/logo-mam.jpg')}"><div class="list-info"><h4>${esc(a.nome)} ${verifiedIcon(a.verificado)} ${a.oficial?'<span class="oficial-badge">OFICIAL</span>':''} ${a.suspenso?'<span class="status-pill status-suspended">Suspenso</span>':''}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(a.estilo||'')} • ${esc(a.userEmail||a.userId)}</p></div><div class="list-actions"><button class="btn btn-small btn-info" onclick="toggleVerificarArtista('${d.id}',${!!a.verificado})">${a.verificado?'Remover Verificação':'Verificar'}</button><button class="btn btn-small btn-sec" onclick="abrirUnir('${d.id}','${esc(a.nome)}')">Unir Perfil</button><button class="btn btn-small ${a.oficial?'btn-danger':'btn-success'}" onclick="toggleOficialArtista('${d.id}',${!!a.oficial})">${a.oficial?'Não Oficial':'Oficial'}</button><button class="btn btn-small btn-sec" onclick="abrirDetalheArtista('${d.id}')">Ver Perfil</button><button class="btn btn-small btn-danger" onclick="abrirSuspender('${d.id}','${esc(a.nome)}','artist')">Suspender</button><button class="btn btn-small btn-danger" onclick="eliminarArtista('${d.id}')">Eliminar</button></div></div>`; }).join(''); }
+    else if (tab === 'users') { const snap = await db.collection('users').limit(200).get(); c.innerHTML = snap.empty ? '<p>Sem utilizadores.</p>' : snap.docs.map(d => { const u = d.data(); const isC = u.email === 'mamfilhos29@gmail.com'; return `<div class="list-item"><div class="list-info"><h4>${esc(u.nome)} ${verifiedIcon(u.verificado)} ${isC?'<span class="oficial-badge">C.E.O / FUNDADOR</span>':''}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(u.email)} • Plano: ${esc(u.plano||'free')} • Cargo: ${esc(u.cargo||u.role||'user')} • Saldo: ${fmtKz(u.saldo||0)}</p></div><div class="list-actions"><button class="btn btn-small btn-info" onclick="abrirMudarPlano('${d.id}','${esc(u.nome)}')">Remover Cota / Plano</button><button class="btn btn-small btn-success" onclick="abrirAddSaldo('${d.id}','${esc(u.nome)}')">+ Saldo</button><button class="btn btn-small btn-sec" onclick="abrirAtribuirArtista('${d.id}')">+ Artista / Perfil</button><button class="btn btn-small btn-info" onclick="toggleVerificarUser('${d.id}',${!!u.verificado})">${u.verificado?'Remover Verif.':'Verificar'}</button>${isC ? `<button class="btn btn-small btn-danger" onclick="iniciarAcaoCEOSensivel('suspender','${d.id}','${esc(u.nome)}')">Suspender</button><button class="btn btn-small btn-danger" onclick="iniciarAcaoCEOSensivel('eliminar','${d.id}','${esc(u.email)}')">Eliminar Conta</button>` : `<button class="btn btn-small btn-danger" onclick="abrirSuspender('${d.id}','${esc(u.nome)}','user')">Suspender</button>${isCEO() ? `<button class="btn btn-small btn-sec" onclick="abrirCargo('${d.id}','${esc(u.nome)}')">Adicionar Cargo</button><button class="btn btn-small btn-danger" onclick="eliminarContaCEO('${d.id}','${esc(u.email)}')">Eliminar Conta</button>` : ''}`}</div></div>`; }).join(''); }
+    else if (tab === 'withdrawals') { const snap = await db.collection('withdrawals').orderBy('createdAt','desc').limit(50).get(); c.innerHTML = snap.empty ? '<p>Sem saques.</p>' : snap.docs.map(d => { const w = d.data(); return `<div class="list-item"><div class="list-info"><h4>${fmtKz(w.valor)} — ${esc(w.nome)}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(w.metodo)} • ${esc(w.conta)} • ${esc(w.status)}</p></div><div class="list-actions">${w.status === 'pendente' ? `<button class="btn btn-small btn-success" onclick="aprovarSaque('${d.id}')">Aprovar</button><button class="btn btn-small btn-danger" onclick="rejeitarSaque('${d.id}')">Rejeitar</button>` : ''}</div></div>`; }).join(''); }
+    else if (tab === 'messages') { const snap = await db.collection('messages').orderBy('createdAt','desc').limit(150).get(); const grouped = {}; snap.forEach(d => { const m = d.data(); if (!grouped[m.userId]) grouped[m.userId] = {nome:m.userName,email:m.userEmail,last:m}; }); const list = Object.entries(grouped); c.innerHTML = list.length ? list.map(([uid,g]) => `<div class="list-item"><div class="list-info"><h4>${esc(g.nome)}</h4><p style="color:var(--gray);font-size:.8rem;">${esc(g.email)} — ${esc(g.last.texto?.slice(0,60)||'')}</p></div><div class="list-actions"><button class="btn btn-small" onclick="abrirChatAdmin('${uid}','${esc(g.nome)}')">Abrir</button></div></div>`).join('') : '<p>Sem mensagens.</p>'; }
+    else if (tab === 'streams') { const snap = await db.collection('musics').orderBy('streams','desc').limit(30).get().catch(()=>null); c.innerHTML = snap && !snap.empty ? snap.docs.map(d => { const m = d.data(); return `<div class="list-item"><img src="${esc(m.capaUrl||'images/logo-mam.jpg')}"><div class="list-info"><h4>${esc(m.titulo)} — ${esc(m.artistaNome)}</h4><p style="color:var(--gray);font-size:.8rem;">${m.streams||0} streams</p></div><div class="list-actions"><button class="btn btn-small btn-info" onclick="abrirModalStreams('${d.id}','${esc(m.titulo)}')">+/- Streams</button></div></div>`; }).join('') : '<p>Sem dados.</p>'; }
+    else if (tab === 'mam_ia') { await carregarMamIA(); c.innerHTML = `<div class="card"><h3>MAM IA — Perfil da Equipa</h3><div style="text-align:center;"><img id="mam-ia-foto-preview" src="${esc(mamIaData.foto)}" style="width:100px;height:100px;border-radius:50%;border:3px solid var(--gold);object-fit:cover;"><br><button class="btn btn-small btn-sec" onclick="document.getElementById('mam-ia-foto-file').click()">Alterar Foto</button><input type="file" id="mam-ia-foto-file" accept="image/*" style="display:none;"></div><label>Nome</label><input type="text" id="mam-ia-nome" value="${esc(mamIaData.nome)}"><label>Boas-vindas</label><textarea id="mam-ia-boas" rows="2">${esc(mamIaData.boasVindas)}</textarea><button class="btn btn-success" onclick="salvarMamIA()">Guardar</button></div>`; const mf = document.getElementById('mam-ia-foto-file'); if (mf) mf.onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => document.getElementById('mam-ia-foto-preview').src = ev.target.result; r.readAsDataURL(f); }; }
+    else if (tab === 'manual') { c.innerHTML = `<div class="card"><h3>Manual PDF</h3><button class="btn" onclick="gerarManualPDF()">Gerar Manual Completo PDF</button></div>`; }
   } catch(e){ c.innerHTML = '<p style="color:var(--danger);">Erro: ' + esc(traduzirErroFirebase(e)) + '</p>'; }
 }
 
@@ -1692,7 +1572,7 @@ async function aprovarSaque(id){ try { const doc = await db.collection('withdraw
 async function rejeitarSaque(id){ try { await db.collection('withdrawals').doc(id).update({status:'rejeitado'}); adminTab('withdrawals',document.querySelector('.admin-tab-btn.active')); showAlert('Rejeitado.'); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 async function abrirChatAdmin(uid, nome){ showSection('mensagens'); abrirChatAdminInline(uid, nome); }
 
-/* ==================== MANUAL PDF ==================== */
+/* ==================== MANUAL PDF (páginas adicionais sem substituir) ==================== */
 function gerarManualPDF(){
   try {
     const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit:'pt', format:'a4' }); let y = 40;
@@ -1700,6 +1580,8 @@ function gerarManualPDF(){
     const add = (txt, size=10, color=0) => { doc.setFontSize(size); doc.setTextColor(color); const lines = doc.splitTextToSize(txt, 520); lines.forEach(l => { if (y > 790) { doc.addPage(); y = 40; } doc.text(l, 40, y); y += size + 4; }); y += 6; };
     doc.setFontSize(20); doc.setTextColor(212,175,55); doc.text('MAM DISTRIBUIDORA — MANUAL DE INSTRUÇÕES', 40, y); y += 30;
     add('Fundado por Matias Arsénio Manuel • Luanda, Angola • mamfilhos29@gmail.com • +244 937 881 307', 9, 100);
+    add('INSTRUÇÕES DE USO', 14, 0);
+    add('1) Registe-se com nome, email, data de nascimento, telefone (com código do país) e senha; receberá um código de 6 dígitos por email para confirmar a conta. 2) Inicie sessão com email e senha; receberá um código de 6 dígitos por email para confirmar. 3) Crie o seu perfil de artista em "Artistas". 4) Para lançar uma música, vá em "Lançar", escolha o artista, preencha título, género, sub-género, data, idioma, compositores, produtor, feat., conteúdo explícito e copyrights. ISRC e UPC são gerados automaticamente. 5) Faça upload da capa (JPG/PNG, mínimo 1400x1400, 1:1, máx 20MB) e do áudio em WAV. 6) Envie para distribuição; a música fica pendente até aprovação. 7) Acompanhe streams e downloads em "Minhas Músicas". 8) Na "Carteira", consulte saldo e ganhos e solicite saque a partir de 10.000 Kz. 9) Em "Mensagens" fale com a MAM Distribuidora. 10) Use a "MAM IA" para esclarecer dúvidas.');
     add('SOBRE', 14, 0); add(strip(MANUAL_MAM.sobre));
     add('SOBRE NÓS', 14, 0); add(strip(MANUAL_MAM['sobre-nos']));
     add('POLÍTICA DE PRIVACIDADE', 14, 0); add(strip(MANUAL_MAM.privacidade));

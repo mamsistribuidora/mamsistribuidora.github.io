@@ -240,7 +240,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn btn-sec" style="margin-top:8px;" onclick="reenviarCodigo6()">Reenviar código</button>
 </div></div>
 
-<!-- MODAL NOVA MENSAGEM COLETIVA (ADMIN) -->
+<!-- MODAL NOVA MENSAGEM COLETIVA -->
 <div id="modal-nova-mensagem" class="modal"><div class="modal-content" style="max-width:650px;">
 <button class="modal-close" onclick="closeModal('modal-nova-mensagem')"><i class="fas fa-times"></i></button>
 <h3><i class="fas fa-bullhorn"></i> Nova Mensagem Coletiva</h3>
@@ -1159,13 +1159,14 @@ async function handleLogin(){
   const pass = document.getElementById('login-pass').value;
   if (!email||!pass) { showAlert('Preencha email e senha.'); window.isLoggingIn=false; if(btn) btn.innerText='Entrar'; return; }
   showLoading(true);
+  aguardandoConfirmacao = true; // bloquear onAuthStateChanged
   try {
     const cred = await auth.signInWithEmailAndPassword(email, pass);
     const doc = await db.collection('users').doc(cred.user.uid).get();
     const ud = doc.exists ? doc.data() : null;
     closeModal('modal-login');
     await iniciarConfirmacao6({ target: ud?.email || email, userCred: cred, acao:'login', userData: ud, nome: ud?.nome || '' });
-  } catch(e){ showAlert(traduzirErroFirebase(e)); }
+  } catch(e){ aguardandoConfirmacao = false; showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); window.isLoggingIn=false; if(btn) btn.innerText='Entrar'; }
 }
 
@@ -1234,7 +1235,6 @@ function carregarSelects(){
   }
   updateWalletDisplay();
 }
-
 function atualizarSubgeneros(){
   const ms = document.getElementById('music-estilo');
   const subs = musicGenres[ms.value] || [];
@@ -1245,7 +1245,6 @@ function atualizarSubgenerosEdit(){
   const subs = musicGenres[ems.value] || [];
   document.getElementById('edit-music-sub-estilo').innerHTML = subs.length ? '<option value="">-- Escolha --</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join('') : '<option value="">-- Escolha o género primeiro --</option>';
 }
-
 function atualizarExemploTelefone(prefixo){
   const sel = document.getElementById(prefixo+'-phone-code'); const inp = document.getElementById(prefixo+'-telefone');
   if (!sel || !inp) return;
@@ -1253,7 +1252,6 @@ function atualizarExemploTelefone(prefixo){
   inp.placeholder = ex;
   if (prefixo === 'reg') { const ajuda = document.getElementById('reg-telefone-ajuda'); if (ajuda) ajuda.innerText = `País selecionado: ${opt ? opt.text : ''} — escreva apenas o número. Ex: ${code} ${ex}`; }
 }
-
 function updateWalletDisplay(){
   const sel = document.getElementById('currency-select'); if (!sel) return;
   currentCurrency = sel.value; localStorage.setItem('mam_currency', currentCurrency);
@@ -1291,7 +1289,6 @@ async function loadHome(){
     loadPublicFeed();
   } catch(e){ console.warn(e); }
 }
-
 async function loadPublicFeed(){
   try {
     const [musicFeed, artistsFeed] = await Promise.all([db.collection('musics').where('status','==','aprovada').limit(15).get().catch(()=>null), db.collection('artists').limit(25).get().catch(()=>null)]);
@@ -1301,7 +1298,6 @@ async function loadPublicFeed(){
     else { if (af) af.innerHTML = '<p style="color:var(--gray);">Sem artistas.</p>'; if (vf) vf.innerHTML = '<p style="color:var(--gray);">Sem artistas verificados.</p>'; }
   } catch(e){}
 }
-
 async function renderTeam(){
   const c = document.getElementById('team-container'); if (!c) return; let membros = [];
   try { const snap = await db.collection('users').where('inTeam','==',true).limit(50).get(); snap.forEach(d => { const u = d.data(); if (u.eliminado) return; if (u.cargo || ['admin','admin_adjunto','suporte','marketing','label'].includes(u.role) || u.email === 'mamfilhos29@gmail.com') membros.push({ nome: u.nome || 'Membro MAM', cargo: u.cargo || (u.role === 'admin' ? 'C.E.O / Fundador' : u.role), foto: u.fotoPerfil || 'images/logo-mam.jpg', email: u.email || '' }); }); } catch(e){ console.warn(e); }
@@ -1445,7 +1441,7 @@ async function salvarConfiguracoesPerfil(){ showLoading(true); try { const upd =
 async function alterarSenha(){ const atual = document.getElementById('settings-senha-atual').value; const nova = document.getElementById('settings-senha-nova').value; const conf = document.getElementById('settings-senha-confirm').value; if (!atual || !nova || !conf) { showAlert('Preencha tudo.'); return; } if (nova !== conf) { showAlert('Não coincidem.'); return; } if (nova.length < 6) { showAlert('Mínimo 6 caracteres.'); return; } try { const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, atual); await currentUser.reauthenticateWithCredential(cred); await currentUser.updatePassword(nova); showAlert('✅ Senha alterada.'); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 function confirmarEliminarConta(){ if (isCEO()) { showAlert('A eliminação da conta C.E.O exige verificação de identidade.'); return; } confirmAction('Eliminar conta permanentemente?', async r => { if (!r) return; try { await db.collection('users').doc(currentUser.uid).delete(); await currentUser.delete(); location.reload(); } catch(e){ showAlert(traduzirErroFirebase(e)); } }); }
 
-/* ==================== MENSAGENS ADM (CHAT PRIVADO + MENSAGEM COLETIVA) ==================== */
+/* ==================== MENSAGENS ADM + COLETIVA ==================== */
 async function loadUserChat(){
   if (!currentUser) return;
   const title = document.getElementById('msg-section-title'); const box = document.getElementById('chat-user-box');
@@ -1491,9 +1487,7 @@ function renderListaUsuariosMensagem(filtro){
   </label>`).join('');
 }
 function filtrarUsuariosParaMensagem(){ renderListaUsuariosMensagem(document.getElementById('nova-msg-busca').value); }
-function selecionarTodosUtilizadores(){
-  document.querySelectorAll('.coletiva-check').forEach(c => c.checked = true);
-}
+function selecionarTodosUtilizadores(){ document.querySelectorAll('.coletiva-check').forEach(c => c.checked = true); }
 async function enviarMensagemColetiva(){
   const checks = document.querySelectorAll('.coletiva-check:checked');
   const texto = document.getElementById('nova-msg-texto').value.trim();
@@ -1501,17 +1495,11 @@ async function enviarMensagemColetiva(){
   if (!texto) { showAlert('Escreva a mensagem do comunicado.'); return; }
   showLoading(true);
   try {
-    const batch = db.batch();
-    const agora = new Date();
-    checks.forEach(c => {
-      const uid = c.value;
-      const ref = db.collection('messages').doc();
-      batch.set(ref, { userId: uid, from: 'admin', adminName: userData?.nome || 'MAM Distribuidora', texto, createdAt: agora, lida: false });
-    });
+    const batch = db.batch(); const agora = new Date();
+    checks.forEach(c => { const uid = c.value; const ref = db.collection('messages').doc(); batch.set(ref, { userId: uid, from: 'admin', adminName: userData?.nome || 'MAM Distribuidora', texto, createdAt: agora, lida: false }); });
     await batch.commit();
     for (const c of checks) { await enviarNotificacao(c.value, '📢 Comunicado MAM Distribuidora', texto.slice(0,100)); }
-    closeModal('modal-nova-mensagem');
-    showAlert(`✅ Comunicado enviado para ${checks.length} utilizador(es).`);
+    closeModal('modal-nova-mensagem'); showAlert(`✅ Comunicado enviado para ${checks.length} utilizador(es).`);
   } catch(e){ showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); }
 }

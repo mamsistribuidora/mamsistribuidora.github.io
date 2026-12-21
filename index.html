@@ -228,6 +228,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <div style="display:flex;gap:15px;justify-content:center;margin-top:20px;"><button class="btn btn-sec" onclick="confirmResposta(false)" style="width:auto;padding:10px 30px;">Não</button><button class="btn" onclick="confirmResposta(true)" style="width:auto;padding:10px 30px;">Sim</button></div>
 </div></div>
 
+<!-- MODAL CÓDIGO 6 DÍGITOS -->
 <div id="modal-codigo" class="modal"><div class="modal-content" style="max-width:500px;">
 <button class="modal-close" onclick="closeModal('modal-codigo')"><i class="fas fa-times"></i></button>
 <h3>Código de Confirmação (Email)</h3>
@@ -239,6 +240,22 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn btn-sec" style="margin-top:8px;" onclick="reenviarCodigo6()">Reenviar código</button>
 </div></div>
 
+<!-- MODAL NOVA MENSAGEM COLETIVA (ADMIN) -->
+<div id="modal-nova-mensagem" class="modal"><div class="modal-content" style="max-width:650px;">
+<button class="modal-close" onclick="closeModal('modal-nova-mensagem')"><i class="fas fa-times"></i></button>
+<h3><i class="fas fa-bullhorn"></i> Nova Mensagem Coletiva</h3>
+<label>Pesquisar destinatário (nome ou email)</label>
+<div style="display:flex;gap:8px;margin-bottom:10px;">
+  <input type="text" id="nova-msg-busca" placeholder="Nome ou email..." oninput="filtrarUsuariosParaMensagem()" style="margin-bottom:0;">
+  <button class="btn btn-small" style="padding:0 14px;" onclick="selecionarTodosUtilizadores()">Selecionar Todos</button>
+</div>
+<div id="nova-msg-usuarios" style="max-height:220px;overflow-y:auto;background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:10px;margin-bottom:15px;"></div>
+<label>Mensagem do Comunicado</label>
+<textarea id="nova-msg-texto" rows="4" placeholder="Escreva o comunicado a enviar..."></textarea>
+<button class="btn" onclick="enviarMensagemColetiva()"><i class="fas fa-paper-plane"></i> Enviar Comunicado</button>
+</div></div>
+
+<!-- MODAL VERIFICAÇÃO C.E.O -->
 <div id="modal-identidade-ceo" class="modal"><div class="modal-content" style="max-width:600px;">
 <button class="modal-close" onclick="closeModal('modal-identidade-ceo')"><i class="fas fa-times"></i></button>
 <h3>Verificação de Identidade — C.E.O</h3>
@@ -248,6 +265,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn btn-danger" onclick="confirmarIdentidadeCEO()">Confirmar Identidade</button>
 </div></div>
 
+<!-- MODAL MAM IA EDIT -->
 <div id="modal-mam-ia" class="modal"><div class="modal-content" style="max-width:600px;">
 <button class="modal-close" onclick="closeModal('modal-mam-ia')"><i class="fas fa-times"></i></button>
 <h3>MAM IA — Perfil da Equipa</h3>
@@ -261,6 +279,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn btn-success" onclick="salvarMamIA()">Guardar</button>
 </div></div>
 
+<!-- MODAL CHAT MAM IA -->
 <div id="modal-chat-ia" class="modal"><div class="modal-content" style="max-width:650px;">
 <button class="modal-close" onclick="closeModal('modal-chat-ia')"><i class="fas fa-times"></i></button>
 <h3><i class="fas fa-robot" style="color:var(--gold);"></i> MAM IA — Assistente</h3>
@@ -269,6 +288,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn" onclick="enviarPerguntaIA()">Perguntar</button>
 </div></div>
 
+<!-- MODAL UNIR -->
 <div id="modal-unir" class="modal"><div class="modal-content" style="max-width:600px;">
 <button class="modal-close" onclick="closeModal('modal-unir')"><i class="fas fa-times"></i></button>
 <h3>Unir Perfis de Artista</h3>
@@ -279,6 +299,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn btn-success" onclick="confirmarUnirPerfis()">Unir Selecionados ao Oficial</button>
 </div></div>
 
+<!-- MODAL ATRIBUIR -->
 <div id="modal-atribuir-artista" class="modal"><div class="modal-content" style="max-width:600px;">
 <button class="modal-close" onclick="closeModal('modal-atribuir-artista')"><i class="fas fa-times"></i></button>
 <h3>Adicionar / Atribuir Artista Já Existente à Conta</h3>
@@ -505,6 +526,9 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <button class="btn" onclick="enviarMensagemUser()">Enviar</button>
 </div>
 <div id="admin-inbox-wrap" style="display:none;margin-top:15px;">
+  <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+    <button class="btn btn-small btn-success" onclick="abrirNovaMensagemColetiva()"><i class="fas fa-bullhorn"></i> + Nova Mensagem Coletiva</button>
+  </div>
   <div id="admin-inbox-list" class="item-list"></div>
   <div id="admin-inbox-chat" style="display:none;margin-top:15px;border:1px solid var(--gold);border-radius:10px;padding:15px;background:#0a0a0a;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -760,98 +784,24 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const CLOUDINARY_CONFIG = { cloudName:'dbjhwnhoq', uploadPreset:'mam_preset' };
 
-/* ==================== RESEND (aplicado) ==================== */
-const RESEND_API_KEY = 're_COLA_A_TUA_CHAVE_AQUI'; // <-- substitui pela tua chave do Resend
+/* ==================== BREVO CONFIG ==================== */
+const BREVO_API_KEY = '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';
 
-/* ==================== TRADUÇÕES ==================== */
-const translations = {
-  pt:{
-    subtitle:"O Império da Música em Angola | Distribuição para 150+ Plataformas",
-    nav_home:"Início", nav_plans:"Planos", nav_artists:"Artistas", nav_release:"Lançar",
-    nav_my_music:"Minhas Músicas", nav_wallet:"Carteira", nav_profile:"Perfil",
-    nav_messages:"Mensagens", nav_settings:"Definições", nav_login:"Entrar", nav_logout:"Sair",
-    yes:"Sim", no:"Não", understood:"Entendi", confirm:"Confirmar",
-    start_now:"COMEÇAR AGORA", create_free:"CRIAR CONTA GRÁTIS", distribute_now:"DISTRIBUIR AGORA", learn_more:"SABER MAIS",
-    car1_t:"🎵 O IMPÉRIO DA MÚSICA EM ANGOLA", car1_p:"Distribua a sua música para mais de 150 plataformas digitais: Spotify, Apple Music, TikTok, Instagram, YouTube e muito mais.",
-    car2_t:"💰 100% DOS ROYALTIES SÃO SEUS", car2_p:"Ao contrário de outras distribuidoras, a MAM dá-lhe todos os ganhos. Sem taxas escondidas, sem comissões abusivas.",
-    car3_t:"🌍 CHEGUE AO MUNDO INTEIRO", car3_p:"A sua música em 150+ plataformas globais. Alcance milhões de ouvintes em África, Europa, América e Ásia.",
-    car4_t:"🚀 PADRÃO PROFISSIONAL DDEX ERN 4.3", car4_p:"Usamos o mesmo padrão das grandes gravadoras. ISRC, UPC, DDEX — tudo gerado automaticamente.",
-    last_releases:"Últimos Lançamentos do Canal MAM Distribuidora", official_channel:"Canal Oficial MAM Distribuidora",
-    subscribe_hint:"Subscreva e acompanhe os novos lançamentos dos nossos artistas",
-    login_title:"ENTRAR", email:"Email", password:"Senha", forgot_pass:"Esqueci a senha",
-    register_title:"CRIAR CONTA", full_name:"Nome Completo", birth_date:"Data de Nascimento", phone:"Telefone",
-    confirm_email_hint:"Será enviado um email de confirmação. Só poderá entrar após confirmar.",
-    phone_hint:"Escolha o código do país e escreva apenas o número", confirm_pass:"Confirmar Senha",
-    create_account:"Criar Conta", have_account:"Já tens uma conta na MAM?", login_now:"Entrar agora →",
-    recover_title:"Recuperar Senha", recover_hint:"Enviaremos um link para o seu email. Ao clicar, será redirecionado para criar uma nova senha.", send_link:"Enviar Link",
-    hero_title:"O IMPÉRIO DA MÚSICA EM ANGOLA", hero_sub:"Distribua a sua música para 150+ plataformas globais.",
-    platforms_150:"150+ PLATAFORMAS", platforms_desc:"Spotify, Apple, TikTok...",
-    royalties_100:"100% ROYALTIES", royalties_desc:"Você fica com tudo.", ddex_desc:"Padrão internacional.",
-    hello:"Olá", balance:"Saldo", artists:"Artistas", musicas:"Músicas", total_streams:"Total Streams",
-    feed_title:"Feed Global de Lançamentos", plans_title:"Planos Profissionais", start:"Começar", subscribe:"Assinar",
-    my_artists:"Meus Artistas", new_artist:"+ Novo Artista", release_title:"Lançar Música (DDEX ERN 4.3)",
-    song_title:"Título da Música", artist:"Artista", genre:"Género Principal", subgenre:"Sub-Género",
-    release_date:"Data de lançamento", language:"Idioma da música", composers:"Compositores", producer:"Produtor",
-    feat:"Colaboradores (feat.)", explicit:"Conteúdo explícito?", cover:"Capa da Música", cover_req:"🎨 Exigências:",
-    select_cover:"Selecionar Capa", audio:"Áudio (WAV)", audio_req:"🎧 Exigências:",
-    select_audio:"Selecionar Áudio WAV", uploading:"A carregar áudio...", preparing:"Preparando ficheiro...",
-    tiktok_hint:"Este é o trecho de 1 minuto para TikTok/Reels.", tiktok_info:"O trecho completo será distribuído nas 150+ plataformas.",
-    ddex_hint:"Sistema gera pacote DDEX ERN 4.3.", send_dist:"Enviar para Distribuição",
-    my_music_title:"Minhas Músicas", wallet_title:"Carteira", currency:"Moeda", rate:"Taxa",
-    month_earnings:"Ganhos do mês", total_earnings:"Ganhos totais", min_withdraw:"Saque mínimo: 10.000 Kz.",
-    withdraw:"Levantar Ganhos", profile_title:"Meu Perfil", edit_profile:"Editar Perfil", my_releases:"Meus Lançamentos",
-    messages_title:"Mensagens com a MAM", send:"Enviar", admin_title:"Administração",
-    tab_releases:"Lançamentos", tab_artists:"Artistas", tab_users:"Utilizadores", tab_withdrawals:"Saques",
-    tab_messages:"Mensagens", select_option:"Selecione uma opção.",
-    settings_title:"Definições", tab_profile:"Perfil", tab_password:"Senha", tab_lang:"🌐 Idioma", tab_delete:"Eliminar",
-    country:"País", save:"Guardar", current_pass:"Senha atual", new_pass:"Nova senha", change:"Alterar",
-    lang_choice:"🌐 Escolha o Idioma do Site", lang_hint:"O idioma será aplicado em todo o site imediatamente",
-    apply_lang:"Aplicar Idioma", irreversible:"Ação irreversível.", delete_account:"Eliminar Conta",
-    notifications:"Notificações", reply:"Responder", add_balance:"Adicionar Saldo", value_kz:"Valor (Kz)",
-    reason_opt:"Motivo (opcional)", withdraw_title:"Solicitar Saque",
-    holder_name:"Nome Completo (titular da conta)", method_bank:"Método / Banco", account_num:"Número de Conta",
-    iban_warn:"⚠️ Verifique bem o IBAN.", request:"Solicitar",
-    finalize:"Finalizar Compra", transfer:"Transferência", pay_wallet:"Pagar com Carteira", send_proof:"Enviar Comprovativo",
-    close:"Fechar", add_artist:"Adicionar Artista", choose_photo:"Escolher Foto", artistic_name:"Nome Artístico",
-    main_style:"Estilo Musical Principal", genres_hint:"Mais de 300 géneros musicais", social:"Redes Sociais",
-    biography:"Biografia", edit_artist:"Editar Artista", new_photo:"Nova Foto", name:"Nome", style:"Estilo", update:"Atualizar",
-    edit_music:"Editar Música", new_cover:"Nova Capa", save_changes:"Guardar Alterações",
-    approved:"Aprovada", pending:"Pendente", rejected:"Rejeitada", listeners:"ouvintes", downloads:"downloads"
-  }
-};
-let currentLang = localStorage.getItem('mam_lang') || 'pt';
-
-function aplicarIdioma(lang){
-  currentLang = lang;
-  const t = translations[lang] || translations.pt;
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const k = el.getAttribute('data-i18n'); if (!t[k]) return;
-    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') { el.placeholder = t[k]; return; }
-    const hasIcon = el.querySelector('i, img, svg') !== null;
-    if (hasIcon) {
-      let updated = false;
-      for (const node of el.childNodes) { if (node.nodeType === 3 && node.textContent.trim().length > 0) { node.textContent = ' ' + t[k]; updated = true; break; } }
-      if (!updated) { el.querySelectorAll(':scope > .i18n-text').forEach(s => s.remove()); const span = document.createElement('span'); span.className = 'i18n-text'; span.textContent = ' ' + t[k]; el.appendChild(span); }
-    } else { const span = el.querySelector('span'); if (span) span.textContent = t[k]; else el.textContent = t[k]; }
-  });
-  document.documentElement.lang = lang; localStorage.setItem('mam_lang', lang);
-}
-function setLang(lang){ aplicarIdioma(lang); closeLangMenu(); }
-function mudarIdioma(){ aplicarIdioma(document.getElementById('settings-idioma').value); showAlert('✅ Idioma alterado.'); }
-function toggleLangMenu(){ document.getElementById('lang-menu').classList.toggle('active'); }
-function closeLangMenu(){ document.getElementById('lang-menu').classList.remove('active'); }
-
-/* ==================== ERROS ==================== */
 function traduzirErroFirebase(error) {
   const code = error.code || (error.message ? error.message.match(/\((.*?)\)/) : null);
   const mapa = {
     'auth/wrong-password': 'Senha incorreta. Verifique e tente novamente.',
     'auth/user-not-found': 'Não existe nenhuma conta com este email.',
-    'auth/invalid-email': 'Email inválido.', 'auth/user-disabled': 'Conta desativada pelo administrador.',
-    'auth/too-many-requests': 'Muitas tentativas. Tente mais tarde.', 'auth/email-already-in-use': 'Este email já está registado.',
-    'auth/weak-password': 'Senha muito fraca (mínimo 6 caracteres).', 'auth/invalid-credential': 'Email ou senha incorretos.',
-    'auth/network-request-failed': 'Falha de internet. Verifique a rede.', 'auth/requires-recent-login': 'Faça login novamente para continuar.',
-    'permission-denied': 'Permissão negada no Firebase. Verifique as Firestore Rules.', 'missing-permissions': 'Falta de permissões no Firebase.'
+    'auth/invalid-email': 'Email inválido.',
+    'auth/user-disabled': 'Conta desativada pelo administrador.',
+    'auth/too-many-requests': 'Muitas tentativas. Tente mais tarde.',
+    'auth/email-already-in-use': 'Este email já está registado.',
+    'auth/weak-password': 'Senha muito fraca (mínimo 6 caracteres).',
+    'auth/invalid-credential': 'Email ou senha incorretos.',
+    'auth/network-request-failed': 'Falha de internet. Verifique a rede.',
+    'auth/requires-recent-login': 'Faça login novamente para continuar.',
+    'permission-denied': 'Permissão negada no Firebase. Verifique as Firestore Rules.',
+    'missing-permissions': 'Falta de permissões no Firebase.'
   };
   if (typeof code === 'string') { for (let key in mapa) { if (code.includes(key)) return mapa[key]; } }
   return 'Ocorreu um erro: ' + (error.message || 'Verifique os dados e tente novamente.');
@@ -891,7 +841,6 @@ const PHONE_CODES = [
 const CURRENCIES = {'AOA':{name:'Kwanza Angolano',symbol:'Kz',rateToKz:1},'USD':{name:'Dólar Americano',symbol:'$',rateToKz:912},'EUR':{name:'Euro',symbol:'€',rateToKz:990},'BRL':{name:'Real Brasileiro',symbol:'R$',rateToKz:165},'GBP':{name:'Libra',symbol:'£',rateToKz:1150}};
 const COUNTRIES = ['Angola','Brasil','Portugal','EUA','Reino Unido','França','Espanha','África do Sul','Moçambique','Cabo Verde','Alemanha','Itália','Japão','Austrália','Nigéria','Egito','Outro'];
 
-/* ==================== GÉNEROS (mais estilos até Trap) ==================== */
 const musicGenres = {
 "Afrobeat":["Afrobeat Clássico","Afrofusion","Afropop","Highlife","Afro Soul","Afro Gospel"],
 "Amapiano":["Amapiano","Piano","Bass Amapiano","Deep Amapiano","Soulful Amapiano"],
@@ -1054,6 +1003,7 @@ let codigoPendente = { codigo: null, target: '', userCred: null, acao: null, use
 let ceoAcaoPendente = null;
 let mamIaData = { nome: 'MAM IA', foto: 'images/logo-mam.jpg', boasVindas: 'Olá! Sou a MAM IA, assistente virtual da MAM Distribuidora. Como posso ajudar?' };
 let aguardandoConfirmacao = false;
+let listaUsuariosMensagem = [];
 
 /* ==================== UTILITÁRIOS ==================== */
 function showLoading(s){ document.getElementById('loading-overlay').style.display = s ? 'flex' : 'none'; }
@@ -1094,22 +1044,22 @@ function goToSlide(n){ const s = document.querySelectorAll('#carousel .carousel-
 function goToSlideIn(n){ const s = document.querySelectorAll('#carousel-in .carousel-slide'), d = document.querySelectorAll('#carousel-dots-in span'); if (!s.length) return; s.forEach(x => x.classList.remove('active')); d.forEach(x => x.classList.remove('active')); carouselIndexIn = n % s.length; s[carouselIndexIn].classList.add('active'); d[carouselIndexIn].classList.add('active'); }
 function startCarousel(){ if (carouselTimer) clearInterval(carouselTimer); carouselTimer = setInterval(() => { goToSlide(carouselIndex+1); goToSlideIn(carouselIndexIn+1); }, 5000); }
 
-/* ==================== CÓDIGO 6 DÍGITOS (RESEND) ==================== */
+/* ==================== CÓDIGO 6 DÍGITOS (BREVO) ==================== */
 function gerarCodigo6(){ return String(Math.floor(100000 + Math.random() * 900000)); }
 
 async function enviarCodigoEmail(destino, codigo, nome) {
   try {
-    const response = await fetch('https://api.resend.com/emails', {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        'api-key': BREVO_API_KEY,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        from: 'MAM Distribuidora <onboarding@resend.dev>',
-        to: [destino],
+        sender: { name: 'MAM Distribuidora', email: 'mamfilhos29@gmail.com' },
+        to: [{ email: destino, name: nome || 'Utilizador' }],
         subject: `Teu Código MAM é ${codigo}`,
-        html: `
+        htmlContent: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <h2 style="color: #d4af37;">MAM Distribuidora</h2>
             <p>Olá ${nome || 'Utilizador'},</p>
@@ -1123,17 +1073,9 @@ async function enviarCodigoEmail(destino, codigo, nome) {
         `
       })
     });
-
-    if (!response.ok) {
-      const err = await response.text();
-      console.error('Resend error:', err);
-      return false;
-    }
+    if (!response.ok) { console.error('Brevo error:', await response.text()); return false; }
     return true;
-  } catch (e) {
-    console.error('Fetch error:', e);
-    return false;
-  }
+  } catch (e) { console.error('Fetch error:', e); return false; }
 }
 
 async function iniciarConfirmacao6({ target, userCred, acao, userData: ud, nome }) {
@@ -1141,7 +1083,7 @@ async function iniciarConfirmacao6({ target, userCred, acao, userData: ud, nome 
   codigoPendente = { codigo, target, userCred, acao, userData: ud };
   try { await db.collection('codigos_confirmacao').add({ target, codigo, criadoEm: new Date(), usado: false }); } catch(e){ console.warn(e); }
   const ok = await enviarCodigoEmail(target, codigo, nome);
-  if (!ok) showAlert('⚠️ Não foi possível enviar o email do código. Verifique a chave do Resend.');
+  if (!ok) showAlert('⚠️ Não foi possível enviar o email do código. Verifique a chave do Brevo.');
   closeModal('modal-login'); closeModal('modal-registro');
   document.getElementById('codigo-info').innerHTML = `Foi enviado um código de confirmação ao <strong>email</strong>:<br><strong>${esc(target)}</strong>.<br><br>Introduza os 6 dígitos abaixo.`;
   document.getElementById('codigo-target').value = target;
@@ -1298,7 +1240,6 @@ function atualizarSubgeneros(){
   const subs = musicGenres[ms.value] || [];
   document.getElementById('music-sub-estilo').innerHTML = subs.length ? '<option value="">-- Escolha --</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join('') : '<option value="">-- Escolha o género primeiro --</option>';
 }
-
 function atualizarSubgenerosEdit(){
   const ems = document.getElementById('edit-music-estilo');
   const subs = musicGenres[ems.value] || [];
@@ -1504,6 +1445,7 @@ async function salvarConfiguracoesPerfil(){ showLoading(true); try { const upd =
 async function alterarSenha(){ const atual = document.getElementById('settings-senha-atual').value; const nova = document.getElementById('settings-senha-nova').value; const conf = document.getElementById('settings-senha-confirm').value; if (!atual || !nova || !conf) { showAlert('Preencha tudo.'); return; } if (nova !== conf) { showAlert('Não coincidem.'); return; } if (nova.length < 6) { showAlert('Mínimo 6 caracteres.'); return; } try { const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, atual); await currentUser.reauthenticateWithCredential(cred); await currentUser.updatePassword(nova); showAlert('✅ Senha alterada.'); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 function confirmarEliminarConta(){ if (isCEO()) { showAlert('A eliminação da conta C.E.O exige verificação de identidade.'); return; } confirmAction('Eliminar conta permanentemente?', async r => { if (!r) return; try { await db.collection('users').doc(currentUser.uid).delete(); await currentUser.delete(); location.reload(); } catch(e){ showAlert(traduzirErroFirebase(e)); } }); }
 
+/* ==================== MENSAGENS ADM (CHAT PRIVADO + MENSAGEM COLETIVA) ==================== */
 async function loadUserChat(){
   if (!currentUser) return;
   const title = document.getElementById('msg-section-title'); const box = document.getElementById('chat-user-box');
@@ -1524,6 +1466,57 @@ async function abrirChatAdminInline(uid, nome){ currentAdminChatUserId = uid; do
 function fecharChatAdminInline(){ if (chatAdminUnsubscribe) { chatAdminUnsubscribe(); chatAdminUnsubscribe = null; } document.getElementById('admin-inbox-chat').style.display = 'none'; document.getElementById('admin-inbox-list').style.display = 'flex'; }
 async function enviarRespostaAdmin(){ const uid = document.getElementById('mensagem-user-id').value; const txt = document.getElementById('mensagem-texto').value.trim(); if (!uid || !txt) return; try { await db.collection('messages').add({ userId: uid, from: 'admin', adminName: userData?.nome || 'MAM Distribuidora', texto: txt, createdAt: new Date(), lida: false }); await enviarNotificacao(uid, '📩 Nova mensagem da MAM Distribuidora', txt.slice(0,80)); document.getElementById('mensagem-texto').value = ''; } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 
+/* ---------- NOVA MENSAGEM COLETIVA ---------- */
+async function abrirNovaMensagemColetiva(){
+  if (!isStaff()) { showAlert('Apenas a equipa MAM pode enviar comunicados.'); return; }
+  document.getElementById('nova-msg-busca').value = '';
+  document.getElementById('nova-msg-texto').value = '';
+  const box = document.getElementById('nova-msg-usuarios');
+  box.innerHTML = '<p style="color:var(--gray);">A carregar utilizadores...</p>';
+  openModal('modal-nova-mensagem');
+  try {
+    const snap = await db.collection('users').limit(500).get();
+    listaUsuariosMensagem = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => !u.eliminado);
+    renderListaUsuariosMensagem('');
+  } catch(e){ box.innerHTML = '<p style="color:var(--danger);">Erro: ' + esc(e.message) + '</p>'; }
+}
+function renderListaUsuariosMensagem(filtro){
+  const box = document.getElementById('nova-msg-usuarios');
+  const q = (filtro||'').toLowerCase();
+  const lista = listaUsuariosMensagem.filter(u => !q || (u.nome||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q));
+  if (!lista.length) { box.innerHTML = '<p style="color:var(--gray);">Nenhum utilizador encontrado.</p>'; return; }
+  box.innerHTML = lista.map(u => `<label style="display:flex;align-items:center;gap:10px;padding:6px;border-bottom:1px solid #222;cursor:pointer;">
+    <input type="checkbox" class="coletiva-check" value="${u.id}" style="width:auto;margin:0;">
+    <div><div style="color:#fff;font-size:.85rem;">${esc(u.nome||'Sem nome')}</div><div style="color:#888;font-size:.72rem;">${esc(u.email||'')}</div></div>
+  </label>`).join('');
+}
+function filtrarUsuariosParaMensagem(){ renderListaUsuariosMensagem(document.getElementById('nova-msg-busca').value); }
+function selecionarTodosUtilizadores(){
+  document.querySelectorAll('.coletiva-check').forEach(c => c.checked = true);
+}
+async function enviarMensagemColetiva(){
+  const checks = document.querySelectorAll('.coletiva-check:checked');
+  const texto = document.getElementById('nova-msg-texto').value.trim();
+  if (!checks.length) { showAlert('Selecione pelo menos um utilizador.'); return; }
+  if (!texto) { showAlert('Escreva a mensagem do comunicado.'); return; }
+  showLoading(true);
+  try {
+    const batch = db.batch();
+    const agora = new Date();
+    checks.forEach(c => {
+      const uid = c.value;
+      const ref = db.collection('messages').doc();
+      batch.set(ref, { userId: uid, from: 'admin', adminName: userData?.nome || 'MAM Distribuidora', texto, createdAt: agora, lida: false });
+    });
+    await batch.commit();
+    for (const c of checks) { await enviarNotificacao(c.value, '📢 Comunicado MAM Distribuidora', texto.slice(0,100)); }
+    closeModal('modal-nova-mensagem');
+    showAlert(`✅ Comunicado enviado para ${checks.length} utilizador(es).`);
+  } catch(e){ showAlert(traduzirErroFirebase(e)); }
+  finally { showLoading(false); }
+}
+
+/* ==================== ADMIN ==================== */
 async function adminTab(tab, btn){
   document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active');
   const c = document.getElementById('admin-content'); c.innerHTML = '<p style="color:var(--gray);">A carregar...</p>';
@@ -1572,7 +1565,7 @@ async function aprovarSaque(id){ try { const doc = await db.collection('withdraw
 async function rejeitarSaque(id){ try { await db.collection('withdrawals').doc(id).update({status:'rejeitado'}); adminTab('withdrawals',document.querySelector('.admin-tab-btn.active')); showAlert('Rejeitado.'); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 async function abrirChatAdmin(uid, nome){ showSection('mensagens'); abrirChatAdminInline(uid, nome); }
 
-/* ==================== MANUAL PDF (páginas adicionais sem substituir) ==================== */
+/* ==================== MANUAL PDF ==================== */
 function gerarManualPDF(){
   try {
     const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit:'pt', format:'a4' }); let y = 40;
@@ -1616,7 +1609,7 @@ loadPublicFeed();
 
 auth.onAuthStateChanged(async user => {
   if (user) {
-    if (aguardandoConfirmacao) return; // não entrar antes do código ser validado
+    if (aguardandoConfirmacao) return;
     currentUser = user;
     const doc = await db.collection('users').doc(user.uid).get();
     userData = doc.exists ? doc.data() : null;

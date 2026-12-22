@@ -228,9 +228,8 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <div style="display:flex;gap:15px;justify-content:center;margin-top:20px;"><button class="btn btn-sec" onclick="confirmResposta(false)" style="width:auto;padding:10px 30px;">Não</button><button class="btn" onclick="confirmResposta(true)" style="width:auto;padding:10px 30px;">Sim</button></div>
 </div></div>
 
-<!-- MODAL CÓDIGO 6 DÍGITOS -->
+<!-- MODAL CÓDIGO 6 DÍGITOS — SEM X, SÓ CANCELAR E SAIR -->
 <div id="modal-codigo" class="modal"><div class="modal-content" style="max-width:500px;">
-<button class="modal-close" onclick="closeModal('modal-codigo')"><i class="fas fa-times"></i></button>
 <h3>Código de Confirmação (Email)</h3>
 <p id="codigo-info" style="color:#ccc;font-size:.9rem;margin-bottom:15px;"></p>
 <input type="hidden" id="codigo-target" value="">
@@ -238,6 +237,7 @@ footer{background:#050505;border-top:1px solid #222;padding:40px 20px;text-align
 <input type="text" id="codigo-input" maxlength="6" inputmode="numeric" placeholder="000000" style="text-align:center;font-size:1.4rem;letter-spacing:8px;font-family:monospace;">
 <button class="btn btn-success" onclick="validarCodigo6()">Confirmar</button>
 <button class="btn btn-sec" style="margin-top:8px;" onclick="reenviarCodigo6()">Reenviar código</button>
+<button class="btn btn-danger" style="margin-top:8px;" onclick="cancelarConfirmacao()">Cancelar e Sair</button>
 </div></div>
 
 <!-- MODAL NOVA MENSAGEM COLETIVA -->
@@ -1053,7 +1053,8 @@ async function enviarCodigoEmail(destino, codigo, nome) {
       method: 'POST',
       headers: {
         'api-key': BREVO_API_KEY,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
       },
       body: JSON.stringify({
         sender: { name: 'MAM Distribuidora', email: 'mamfilhos29@gmail.com' },
@@ -1073,17 +1074,25 @@ async function enviarCodigoEmail(destino, codigo, nome) {
         `
       })
     });
-    if (!response.ok) { console.error('Brevo error:', await response.text()); return false; }
+    if (!response.ok) {
+      const errText = await response.text();
+      console.error('Brevo error:', errText);
+      showAlert('⚠️ Erro ao enviar email:<br><small>' + esc(errText) + '</small>');
+      return false;
+    }
     return true;
-  } catch (e) { console.error('Fetch error:', e); return false; }
+  } catch (e) {
+    console.error('Fetch error:', e);
+    showAlert('⚠️ Erro de rede ao enviar o email: ' + esc(e.message));
+    return false;
+  }
 }
 
 async function iniciarConfirmacao6({ target, userCred, acao, userData: ud, nome }) {
   const codigo = gerarCodigo6();
   codigoPendente = { codigo, target, userCred, acao, userData: ud };
   try { await db.collection('codigos_confirmacao').add({ target, codigo, criadoEm: new Date(), usado: false }); } catch(e){ console.warn(e); }
-  const ok = await enviarCodigoEmail(target, codigo, nome);
-  if (!ok) showAlert('⚠️ Não foi possível enviar o email do código. Verifique a chave do Brevo.');
+  await enviarCodigoEmail(target, codigo, nome);
   closeModal('modal-login'); closeModal('modal-registro');
   document.getElementById('codigo-info').innerHTML = `Foi enviado um código de confirmação ao <strong>email</strong>:<br><strong>${esc(target)}</strong>.<br><br>Introduza os 6 dígitos abaixo.`;
   document.getElementById('codigo-target').value = target;
@@ -1102,12 +1111,22 @@ async function validarCodigo6() {
   else if (acao === 'registro') finalizarRegistroAposCodigo(cred, codigoPendente.userData);
 }
 
+async function cancelarConfirmacao() {
+  aguardandoConfirmacao = false;
+  codigoPendente.codigo = null;
+  closeModal('modal-codigo');
+  try { await auth.signOut(); } catch(e){}
+  currentUser = null; userData = null;
+  document.getElementById('auth-screen').style.display = 'block';
+  document.getElementById('main-app').style.display = 'none';
+  loadPublicFeed(); renderTeam();
+}
+
 async function reenviarCodigo6() {
   const target = document.getElementById('codigo-target').value;
   const novo = gerarCodigo6();
   codigoPendente.codigo = novo;
-  const ok = await enviarCodigoEmail(target, novo, codigoPendente.userData?.nome || '');
-  showAlert(ok ? '✅ Novo código enviado para ' + esc(target) : '⚠️ Erro ao reenviar.');
+  await enviarCodigoEmail(target, novo, codigoPendente.userData?.nome || '');
 }
 
 /* ==================== AUTH ==================== */
@@ -1125,6 +1144,7 @@ async function handleRegister(){
   if (pass !== conf) { showAlert('As senhas não coincidem.'); window.isRegistering=false; if(btn) btn.innerText='Criar Conta'; return; }
   if (pass.length < 6) { showAlert('A senha deve ter pelo menos 6 caracteres.'); window.isRegistering=false; if(btn) btn.innerText='Criar Conta'; return; }
   showLoading(true);
+  aguardandoConfirmacao = true;
   try {
     const cred = await auth.createUserWithEmailAndPassword(email, pass);
     const telefoneCompleto = `${pc} ${tel}`;
@@ -1135,7 +1155,7 @@ async function handleRegister(){
       verificado: false, inTeam: false, emailVerificado: false, createdAt: new Date()
     });
     await iniciarConfirmacao6({ target: email, userCred: cred, acao:'registro', userData: { nome, email, uid: cred.user.uid, telefone: telefoneCompleto }, nome });
-  } catch(e){ showAlert(traduzirErroFirebase(e)); }
+  } catch(e){ aguardandoConfirmacao = false; showAlert(traduzirErroFirebase(e)); }
   finally { showLoading(false); window.isRegistering=false; if(btn) btn.innerText='Criar Conta'; }
 }
 
@@ -1159,7 +1179,7 @@ async function handleLogin(){
   const pass = document.getElementById('login-pass').value;
   if (!email||!pass) { showAlert('Preencha email e senha.'); window.isLoggingIn=false; if(btn) btn.innerText='Entrar'; return; }
   showLoading(true);
-  aguardandoConfirmacao = true; // bloquear onAuthStateChanged
+  aguardandoConfirmacao = true;
   try {
     const cred = await auth.signInWithEmailAndPassword(email, pass);
     const doc = await db.collection('users').doc(cred.user.uid).get();
@@ -1356,8 +1376,9 @@ async function salvarMamIA(){ if (!isCEO()) { showAlert('Apenas o C.E.O pode edi
 function openMamIaChat(){ openModal('modal-chat-ia'); const box = document.getElementById('chat-ia-box'); box.innerHTML = `<div class="chat-msg admin"><div class="who">${esc(mamIaData.nome)}</div>${esc(mamIaData.boasVindas)}</div>`; }
 function responderMamIA(pergunta){
   const p = pergunta.toLowerCase();
-  const temaMam = ['mam','distribuidora','distribuição','música','musica','royalt','isrc','upc','ddex','lançamento','lancamento','artista','plano','free','básico','basico','premium','label','saque','carteira','pagamento','privacidade','termos','suporte','sobre','conta','regist','email','manual','instru','stream','download','capa','wav','erro','como','data','fundador','preço','preco'];
+  const temaMam = ['mam','distribuidora','distribuição','música','musica','royalt','isrc','upc','ddex','lançamento','lancamento','artista','plano','free','básico','basico','premium','label','saque','carteira','pagamento','privacidade','termos','suporte','sobre','conta','regist','email','manual','instru','stream','download','capa','wav','erro','como','data','fundador','preço','preco','criad','ano'];
   if (!temaMam.some(k => p.includes(k))) return 'Não posso te ajudar nesta questão.';
+  if (p.includes('data') || p.includes('quando') || p.includes('criad') || p.includes('fundad') || p.includes('ano')) return 'A MAM Distribuidora foi fundada em 2025 por Matias Arsénio Manuel, em Luanda, Angola.';
   if (p.includes('royalt') || p.includes('ganho') || p.includes('dinheiro')) return 'Na MAM, 100% dos royalties líquidos são teus. Saque mínimo: 10.000 Kz.';
   if (p.includes('isrc') || p.includes('upc')) return 'ISRC e UPC são gerados automaticamente no formulário de lançamento.';
   if (p.includes('ddex') || p.includes('padrão')) return 'Usamos o padrão internacional DDEX ERN 4.3, o mesmo das grandes gravadoras.';
@@ -1368,8 +1389,7 @@ function responderMamIA(pergunta){
   if (p.includes('termo') || p.includes('regra')) return 'Ao usar a MAM aceitas os Termos: 100% royalties para o artista, conteúdo proibido é bloqueado, e a lei aplicável é angolana.';
   if (p.includes('suporte') || p.includes('contacto') || p.includes('ajuda')) return 'Suporte: mamfilhos29@gmail.com | WhatsApp +244 937 881 307 | Seg-Sáb 08h-20h.';
   if (p.includes('sobre') && p.includes('nós')) return 'A MAM nasceu para dar aos artistas angolanos uma distribuição justa e profissional, com padrão DDEX ERN 4.3.';
-  if (p.includes('data') || p.includes('quando') || p.includes('fundad')) return 'A MAM Distribuidora foi fundada por Matias Arsénio Manuel, em Angola.';
-  if (p.includes('sobre') || p.includes('quem')) return 'A MAM Distribuidora é uma plataforma angolana de distribuição digital, fundada por Matias Arsénio Manuel, que distribui para 150+ plataformas e dá 100% dos royalties ao artista.';
+  if (p.includes('sobre') || p.includes('quem')) return 'A MAM Distribuidora é uma plataforma angolana de distribuição digital, fundada por Matias Arsénio Manuel em 2025, que distribui para 150+ plataformas e dá 100% dos royalties ao artista.';
   if (p.includes('conta') || p.includes('regist')) return 'Para criar conta: nome, email, data de nascimento, telefone com código do país, senha; confirma com código de 6 dígitos por email.';
   return 'A MAM Distribuidora distribui a tua música para 150+ plataformas, com 100% de royalties para o artista e padrão DDEX ERN 4.3. Pergunta-me sobre lançamentos, planos, saques ou suporte.';
 }
@@ -1462,7 +1482,6 @@ async function abrirChatAdminInline(uid, nome){ currentAdminChatUserId = uid; do
 function fecharChatAdminInline(){ if (chatAdminUnsubscribe) { chatAdminUnsubscribe(); chatAdminUnsubscribe = null; } document.getElementById('admin-inbox-chat').style.display = 'none'; document.getElementById('admin-inbox-list').style.display = 'flex'; }
 async function enviarRespostaAdmin(){ const uid = document.getElementById('mensagem-user-id').value; const txt = document.getElementById('mensagem-texto').value.trim(); if (!uid || !txt) return; try { await db.collection('messages').add({ userId: uid, from: 'admin', adminName: userData?.nome || 'MAM Distribuidora', texto: txt, createdAt: new Date(), lida: false }); await enviarNotificacao(uid, '📩 Nova mensagem da MAM Distribuidora', txt.slice(0,80)); document.getElementById('mensagem-texto').value = ''; } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 
-/* ---------- NOVA MENSAGEM COLETIVA ---------- */
 async function abrirNovaMensagemColetiva(){
   if (!isStaff()) { showAlert('Apenas a equipa MAM pode enviar comunicados.'); return; }
   document.getElementById('nova-msg-busca').value = '';
@@ -1470,27 +1489,19 @@ async function abrirNovaMensagemColetiva(){
   const box = document.getElementById('nova-msg-usuarios');
   box.innerHTML = '<p style="color:var(--gray);">A carregar utilizadores...</p>';
   openModal('modal-nova-mensagem');
-  try {
-    const snap = await db.collection('users').limit(500).get();
-    listaUsuariosMensagem = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => !u.eliminado);
-    renderListaUsuariosMensagem('');
-  } catch(e){ box.innerHTML = '<p style="color:var(--danger);">Erro: ' + esc(e.message) + '</p>'; }
+  try { const snap = await db.collection('users').limit(500).get(); listaUsuariosMensagem = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => !u.eliminado); renderListaUsuariosMensagem(''); }
+  catch(e){ box.innerHTML = '<p style="color:var(--danger);">Erro: ' + esc(e.message) + '</p>'; }
 }
 function renderListaUsuariosMensagem(filtro){
-  const box = document.getElementById('nova-msg-usuarios');
-  const q = (filtro||'').toLowerCase();
+  const box = document.getElementById('nova-msg-usuarios'); const q = (filtro||'').toLowerCase();
   const lista = listaUsuariosMensagem.filter(u => !q || (u.nome||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q));
   if (!lista.length) { box.innerHTML = '<p style="color:var(--gray);">Nenhum utilizador encontrado.</p>'; return; }
-  box.innerHTML = lista.map(u => `<label style="display:flex;align-items:center;gap:10px;padding:6px;border-bottom:1px solid #222;cursor:pointer;">
-    <input type="checkbox" class="coletiva-check" value="${u.id}" style="width:auto;margin:0;">
-    <div><div style="color:#fff;font-size:.85rem;">${esc(u.nome||'Sem nome')}</div><div style="color:#888;font-size:.72rem;">${esc(u.email||'')}</div></div>
-  </label>`).join('');
+  box.innerHTML = lista.map(u => `<label style="display:flex;align-items:center;gap:10px;padding:6px;border-bottom:1px solid #222;cursor:pointer;"><input type="checkbox" class="coletiva-check" value="${u.id}" style="width:auto;margin:0;"><div><div style="color:#fff;font-size:.85rem;">${esc(u.nome||'Sem nome')}</div><div style="color:#888;font-size:.72rem;">${esc(u.email||'')}</div></div></label>`).join('');
 }
 function filtrarUsuariosParaMensagem(){ renderListaUsuariosMensagem(document.getElementById('nova-msg-busca').value); }
 function selecionarTodosUtilizadores(){ document.querySelectorAll('.coletiva-check').forEach(c => c.checked = true); }
 async function enviarMensagemColetiva(){
-  const checks = document.querySelectorAll('.coletiva-check:checked');
-  const texto = document.getElementById('nova-msg-texto').value.trim();
+  const checks = document.querySelectorAll('.coletiva-check:checked'); const texto = document.getElementById('nova-msg-texto').value.trim();
   if (!checks.length) { showAlert('Selecione pelo menos um utilizador.'); return; }
   if (!texto) { showAlert('Escreva a mensagem do comunicado.'); return; }
   showLoading(true);
@@ -1500,8 +1511,7 @@ async function enviarMensagemColetiva(){
     await batch.commit();
     for (const c of checks) { await enviarNotificacao(c.value, '📢 Comunicado MAM Distribuidora', texto.slice(0,100)); }
     closeModal('modal-nova-mensagem'); showAlert(`✅ Comunicado enviado para ${checks.length} utilizador(es).`);
-  } catch(e){ showAlert(traduzirErroFirebase(e)); }
-  finally { showLoading(false); }
+  } catch(e){ showAlert(traduzirErroFirebase(e)); } finally { showLoading(false); }
 }
 
 /* ==================== ADMIN ==================== */
@@ -1519,7 +1529,6 @@ async function adminTab(tab, btn){
     else if (tab === 'manual') { c.innerHTML = `<div class="card"><h3>Manual PDF</h3><button class="btn" onclick="gerarManualPDF()">Gerar Manual Completo PDF</button></div>`; }
   } catch(e){ c.innerHTML = '<p style="color:var(--danger);">Erro: ' + esc(traduzirErroFirebase(e)) + '</p>'; }
 }
-
 async function toggleVerificarUser(uid, atual){ try { await db.collection('users').doc(uid).update({verificado: !atual}); showAlert('✅ Verificação atualizada.'); adminTab('users',document.querySelector('.admin-tab-btn.active')); renderTeam(); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 async function toggleVerificarArtista(id, atual){ try { await db.collection('artists').doc(id).update({verificado: !atual}); showAlert('✅ Verificação atualizada.'); adminTab('artists',document.querySelector('.admin-tab-btn.active')); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
 async function toggleOficialArtista(id, atual){ try { await db.collection('artists').doc(id).update({oficial: !atual}); showAlert(atual ? '✅ Removido como oficial.' : '✅ Marcado como oficial.'); adminTab('artists',document.querySelector('.admin-tab-btn.active')); } catch(e){ showAlert(traduzirErroFirebase(e)); } }
